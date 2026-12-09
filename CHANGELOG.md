@@ -11,6 +11,13 @@ On Windows, the graphical tool looks and works as before.
 
 ### Added
 
+- **Graphical tool for Linux and macOS, `mrswitcher`** (`src/gui_fltk.cxx`, FLTK 1.4). It has the same window, texts, icons and behavior as the Windows tool:
+  - device list (with VID:PID), **ReScan...**, **Select...** (the system's file dialog, filtered on `.hex`), **SWITCH!**, **Cancel**, **Help/About**;
+  - a progress bar that shows the status ("Requesting HIDboot...", "Switching...", "Done!" or "Failed!");
+  - the window cannot be closed while an adapter is being flashed.
+
+  The icons from `res/` are embedded in the program at build time.
+- **Program names**, following each system's conventions: the graphical tool is `MrSwitcher.exe` on Windows and `mrswitcher` on Linux and macOS (a `MrSwitcher.app` bundle is planned for macOS); the command line tool is `mrswitcher-cli` everywhere.
 - **Command line tool `mrswitcher-cli`** for Windows, Linux and macOS (`src/cli.c`):
   - `mrswitcher-cli list` lists connected adapters with their number, VID:PID, mode (`adapter`, `HIDboot` or `unknown`), product and manufacturer.
   - `mrswitcher-cli switch FILE.hex [-d N]` flashes `FILE.hex` to adapter `N`. `-d` can be omitted when exactly one adapter is connected.
@@ -21,7 +28,7 @@ On Windows, the graphical tool looks and works as before.
 - **Linux udev rule** (`dist/linux/60-mrswitcher.rules`), so logged-in users can access the adapters and HIDBoot without root.
 - **Cross-platform Makefile**: it detects Windows, Linux or macOS.
   - Windows (MinGW-w64, `mingw32-make`) builds `bin/MrSwitcher.exe` and `bin/mrswitcher-cli.exe`.
-  - Linux and macOS (`make` or `make cli`) build `bin/mrswitcher-cli`.
+  - Linux and macOS (`make`) build `bin/mrswitcher` (graphical tool) when FLTK 1.4 is installed, and `bin/mrswitcher-cli`. `make cli` builds only the command line tool.
   - New targets: `cli`, `gui`, `strip`, `clean`.
 - **Windows build script** `bin/make.ps1`. It runs `clean` and then the build from the project root, from any folder, and stops on the first error.
 - **Version information in `MrSwitcher.exe`** (`VERSIONINFO`): company, product, description, version and copyright, visible in the file's Properties → Details in Windows.
@@ -76,9 +83,9 @@ On Windows, the graphical tool looks and works as before.
 
 ### Known limitations
 
-- **Not yet tested with a real adapter** on any platform. Both programs build with no warnings on Windows (MinGW-w64 GCC 16.2) and Linux (Ubuntu, GCC 15.2). `mrswitcher-cli` runs on both, and the HEX parser was checked with test files.
-- **macOS**: not compiled yet. A GitHub Actions build is planned.
-- **The graphical tool is Windows-only.** On Linux and macOS, use `mrswitcher-cli`. A cross-platform GUI (FLTK) is planned.
+- **Not yet tested with a real adapter** on any platform. All programs build with no warnings on Windows (MinGW-w64 GCC 16.2) and Linux (Ubuntu 26.04, GCC 15.2, FLTK 1.4.4). `mrswitcher-cli` runs on both. `mrswitcher` was run on Linux (window, About box, error messages, file dialog). The HEX parser was checked with test files.
+- **macOS**: not compiled yet. A GitHub Actions build is planned. There is no `MrSwitcher.app` bundle yet.
+- **Linux**: no desktop launcher (`.desktop` file) yet; start `mrswitcher` from a terminal or file manager.
 - **Devices with several HID collections** may appear more than once in the list (as in 1.0).
 
 ## [1.0] - 2022-01-01
