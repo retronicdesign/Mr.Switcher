@@ -1,0 +1,13 @@
+# Mr.Switcher udev rule: lets the logged-in user access Retronic Design
+# USB adapters and the HIDBoot bootloader without root.
+# Install:
+#   sudo cp 60-mrswitcher.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# HIDBoot bootloader
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05df", TAG+="uaccess"
+# Joystick adapters
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27dc", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="0810", ATTRS{idProduct}=="e501", TAG+="uaccess"
+# Mouse adapter
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27da", TAG+="uaccess"

@@ -64,8 +64,8 @@ IDI_MAINICON       ICON           "mainicon.ico"
 //
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 1 VERSIONINFO
-FILEVERSION     1,0,0,0
-PRODUCTVERSION  1,0,0,0
+FILEVERSION     1,1,0,0
+PRODUCTVERSION  1,1,0,0
 FILEOS          VOS_NT_WINDOWS32
 FILETYPE        VFT_APP
 {
@@ -75,12 +75,12 @@ FILETYPE        VFT_APP
         {
             VALUE "CompanyName",      "Retronic Design"
             VALUE "FileDescription",  "Mr.Switcher - USB Joystick Adapter flasher"
-            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "FileVersion",      "1.1.0.0"
             VALUE "InternalName",     "MrSwitcher"
             VALUE "LegalCopyright",   "Copyright (C) 2021-2022 Retronic Design. Licensed under the GNU GPL v3."
             VALUE "OriginalFilename", "MrSwitcher.exe"
             VALUE "ProductName",      "Mr.Switcher"
-            VALUE "ProductVersion",   "1.0.0.0"
+            VALUE "ProductVersion",   "1.1.0.0"
         }
     }
     BLOCK "VarFileInfo"

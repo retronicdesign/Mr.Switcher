@@ -1,4 +1,5 @@
-# Builds bin\MrSwitcher.exe with MinGW-w64 (mingw32-make).
+# Usage: .\bin\make.ps1
+# Builds bin\MrSwitcher.exe and bin\mrswitcher-cli.exe with MinGW-w64 (mingw32-make).
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
