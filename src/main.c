@@ -1,9 +1,22 @@
-/* Name: main.cpp
+/* Name: main.c
  * Project: MrSwitcher
- * Author Francis Gradel, B.Eng. (Retronic Design)
+ * Author: Francis Gradel, B.Eng. (Retronic Design)
  * Modified Date: 2022-01-01
  * Tabsize: 4
- * License: Proprietary, free under certain conditions. See Documentation.
+ * Copyright (C) 2021-2022 Retronic Design
+ * SPDX-License-Identifier: GPL-3.0-only
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 3 as
+ * published by the Free Software Foundation.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 //#define WIN32_LEAN_AND_MEAN
 #include <stdio.h>
@@ -432,7 +445,7 @@ BOOL CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
                     return TRUE;
 				// Bouton HELP	/ ABOUT
 				case IDHELP:
-					CustomMessageBox(hwndDlg, "(C) 2022 Retronic Design\nVersion 1.0 (2022-01-01)\n\n**Note:**\nIf your controller is not listed or not responding, disconnect the USB adapter and reconnect it while holding button 1.\nIt will then be shown as \"HIDboot\".","About Mr.Switcher", MB_OK, IDI_MAINICON);
+					CustomMessageBox(hwndDlg, "(C) 2022 Retronic Design\nVersion 1.0 (2022-01-01)\n\nThis program comes with ABSOLUTELY NO WARRANTY.\nIt is free software, licensed under the GNU GPL v3.\n\n**Note:**\nIf your controller is not listed or not responding, disconnect the USB adapter and reconnect it while holding button 1.\nIt will then be shown as \"HIDboot\".","About Mr.Switcher", MB_OK, IDI_MAINICON);
 					return TRUE;
             }
     }
