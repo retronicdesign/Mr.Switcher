@@ -30,7 +30,9 @@ On Windows, the graphical tool looks and works as before.
   - Windows (MinGW-w64, `mingw32-make`) builds `bin/MrSwitcher.exe` and `bin/mrswitcher-cli.exe`.
   - Linux and macOS (`make`) build `bin/mrswitcher` (graphical tool) when FLTK 1.4 is installed, and `bin/mrswitcher-cli`. `make cli` builds only the command line tool.
   - New targets: `cli`, `gui`, `strip`, `clean`.
+  - `make FLTK_STATIC=1` links FLTK into the Linux / macOS graphical tool, so users do not need FLTK installed.
 - **Build scripts** `bin/make.ps1` (Windows) and `bin/make.sh` (Linux, macOS). They run `clean` and then the build from the project root, from any folder, and stop on the first error. `make.sh` also says which packages to install when the compiler or FLTK is missing.
+- **Release packages** in `bin/release/` (not in git): `mrswitcher-1.1.0-windows-x64.zip` (`MrSwitcher.exe`, `mrswitcher-cli.exe`) and `mrswitcher-1.1.0-linux-x86_64.tar.gz` (`mrswitcher`, `mrswitcher-cli`, udev rule), each with `LICENSE.txt` and `README.md`.
 - **`.gitattributes`**, so shell scripts keep LF line endings even when checked out on Windows.
 - **Version information in `MrSwitcher.exe`** (`VERSIONINFO`): company, product, description, version and copyright, visible in the file's Properties → Details in Windows.
 - **License notices**: a GPL v3 header and `SPDX-License-Identifier: GPL-3.0-only` in every Retronic Design file (sources, resources, Makefile), and a "no warranty / GNU GPL v3" notice in the About box.
@@ -86,6 +88,7 @@ On Windows, the graphical tool looks and works as before.
 ### Known limitations
 
 - **Not yet tested with a real adapter** on any platform. All programs build with no warnings on Windows (MinGW-w64 GCC 16.2) and Linux (Ubuntu 26.04, GCC 15.2, FLTK 1.4.4). `mrswitcher-cli` runs on both. `mrswitcher` was run on Linux (window, About box, error messages, file dialog). The HEX parser was checked with test files.
+- **Linux packages** need glibc 2.38 or newer (Ubuntu 24.04+, Debian 13+, Fedora 39+), because they are built on Ubuntu 26.04.
 - **macOS**: not compiled yet. A GitHub Actions build is planned. There is no `MrSwitcher.app` bundle yet.
 - **Linux**: no desktop launcher (`.desktop` file) yet; start `mrswitcher` from a terminal or file manager.
 - **Devices with several HID collections** may appear more than once in the list (as in 1.0).

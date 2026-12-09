@@ -4,6 +4,9 @@
 /bin/mrswitcher
 /bin/mrswitcher-cli
 
+# Release packages (published as GitHub Release assets, not in git)
+/bin/release/
+
 # Windows
 Thumbs.db
 desktop.ini

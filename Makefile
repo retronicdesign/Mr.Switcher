@@ -37,6 +37,8 @@ RM:=		rm -f
 fixpath=	$1
 EXE=
 FLTK_CONFIG?=	fltk-config
+# FLTK_STATIC=1 links FLTK into the program (for distribution)
+FLTK_LDFLAGS=	$(shell $(FLTK_CONFIG) --use-images $(if $(FLTK_STATIC),--ldstaticflags,--ldflags))
 ifneq ($(shell command -v $(FLTK_CONFIG) 2>/dev/null),)
 GUI=		bin/mrswitcher
 else
@@ -87,7 +89,7 @@ $(GUI): $(GUI_OBJ) $(CORE_OBJ) $(RESO)
 else
 # Linux / macOS GUI: FLTK
 $(GUI): $(GUI_OBJ) $(CORE_OBJ)
-	$(CXX) -o $@ $^ $(shell $(FLTK_CONFIG) --use-images --ldflags) $(LIBS)
+	$(CXX) -o $@ $^ $(FLTK_LDFLAGS) $(LIBS)
 
 $(SRCDIR)/gui_fltk.o: $(SRCDIR)/gui_fltk.cxx $(SRCDIR)/mrswitcher.h $(ICONS_H)
 	$(CXX) $(CXXFLAGS) $(shell $(FLTK_CONFIG) --cxxflags) -c $< -o $@
