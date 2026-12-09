@@ -44,3 +44,46 @@ SPDX-License-Identifier: `GPL-3.0-only`
 - **hidapi** 0.16.0 (`third_party/hidapi/`), the cross-platform USB HID library, Copyright (C) Alan Ott, Signal 11 Software and the hidapi contributors (see `third_party/hidapi/AUTHORS.txt`). hidapi may be used under the GNU GPL version 3, a BSD-style license or the original HIDAPI license; it is used here under the GNU GPL version 3. See `third_party/hidapi/LICENSE*.txt`.
 - The Intel HEX parser and the HIDBoot upload protocol in `src/mrswitcher.c` are derived from the **bootloadHID** command line tool by Christian Starkjohann, Copyright (C) OBJECTIVE DEVELOPMENT Software GmbH. Objective Development distributes bootloadHID under the GNU GPL version 2 or version 3, at the user's choice; it is used here under version 3. Versions up to 1.0 also included Objective Development's *usbcalls* library (Copyright (C) 2006), which has been replaced by hidapi.
 - `res/MrSwitcher.rc` was generated with ResEdit (Copyright (C) 2006-2015, http://www.resedit.net).
+
+## Technologies
+
+### Languages and build tools
+
+- [C](https://en.wikipedia.org/wiki/C_(programming_language)): core, command line tool and Windows GUI
+- [C++](https://en.wikipedia.org/wiki/C%2B%2B): Linux / macOS GUI
+- [Makefile](https://en.wikipedia.org/wiki/Make_(software)) with [GNU Make](https://www.gnu.org/software/make/) (`mingw32-make` on Windows)
+- [PowerShell](https://learn.microsoft.com/powershell/): Windows build script (`bin/make.ps1`)
+- [POSIX shell](https://en.wikipedia.org/wiki/Unix_shell): Linux / macOS build script (`bin/make.sh`)
+- [Git](https://git-scm.com/): version control
+
+### Build prerequisites
+
+| Platform | Compiler and tools | Libraries | Install with |
+|---|---|---|---|
+| Windows | [MinGW-w64](https://www.mingw-w64.org/) from [WinLibs](https://winlibs.com/): [GCC](https://gcc.gnu.org/), `mingw32-make`, `windres` ([GNU Binutils](https://www.gnu.org/software/binutils/)) | none (Windows HID API) | [winget](https://learn.microsoft.com/windows/package-manager/winget/) |
+| Linux | [GCC](https://gcc.gnu.org/) and [GNU Make](https://www.gnu.org/software/make/) (`build-essential`) | [libudev](https://www.freedesktop.org/software/systemd/man/latest/libudev.html), [FLTK](https://www.fltk.org/) 1.4 (GUI only) | [APT](https://en.wikipedia.org/wiki/APT_(software)) |
+| macOS | [Xcode Command Line Tools](https://developer.apple.com/xcode/resources/) ([Clang](https://clang.llvm.org/), Make) | [FLTK](https://www.fltk.org/) 1.4 (GUI only) | [Homebrew](https://brew.sh/) |
+
+### Libraries and system APIs
+
+- [hidapi](https://github.com/libusb/hidapi) 0.16.0: cross-platform USB HID access (included in `third_party/hidapi/`)
+- [FLTK](https://www.fltk.org/) 1.4: Linux / macOS graphical interface
+- [Win32 API](https://learn.microsoft.com/windows/win32/): Windows graphical interface and HID access
+- [udev](https://en.wikipedia.org/wiki/Udev) / [hidraw](https://docs.kernel.org/hid/hidraw.html): Linux device access (`dist/linux/60-mrswitcher.rules`)
+- [IOKit](https://developer.apple.com/documentation/iokit): macOS HID access
+
+### Standards and protocols
+
+- [USB HID](https://en.wikipedia.org/wiki/USB_human_interface_device_class): adapters and bootloader communication (feature reports)
+- [Intel HEX](https://en.wikipedia.org/wiki/Intel_HEX): firmware file format
+- [bootloadHID](https://www.obdev.at/products/vusb/bootloadhid.html) / [V-USB](https://www.obdev.at/products/vusb/): the adapters' HIDBoot bootloader
+
+### Development environment
+
+- [Visual Studio Code](https://code.visualstudio.com/)
+- [Claude](https://www.anthropic.com/claude) ([Claude Code](https://claude.com/product/claude-code))
+- [WSL](https://learn.microsoft.com/windows/wsl/) (Windows Subsystem for Linux): Linux builds and tests on Windows
+- [ResEdit](http://www.resedit.net/): editor used for the Windows dialog (`res/MrSwitcher.rc`)
+
+## Acknowledgements
+ Francis-Olivier Gradel, B.ing.
