@@ -1,2 +1,11 @@
-/bin/*.exe
+# Build outputs
+*.exe
 *.o
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+*.swp
