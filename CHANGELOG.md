@@ -1,0 +1,110 @@
+# Changelog
+
+All notable changes to Mr.Switcher are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.1.0] - Unreleased
+
+Mr.Switcher now builds on Windows, Linux and macOS, and has a command line tool.
+On Windows, the graphical tool looks and works as before.
+
+### Added
+
+- **Command line tool `mrswitcher-cli`** for Windows, Linux and macOS (`src/cli.c`):
+  - `mrswitcher-cli list` lists connected adapters with their number, VID:PID, mode (`adapter`, `HIDboot` or `unknown`), product and manufacturer.
+  - `mrswitcher-cli switch FILE.hex [-d N]` flashes `FILE.hex` to adapter `N`. `-d` can be omitted when exactly one adapter is connected.
+  - `mrswitcher-cli version` shows the version, copyright and license.
+  - Exit codes: `0` on success, `1` on error, `2` on invalid usage.
+- **Portable core** (`src/mrswitcher.c`, `src/mrswitcher.h`) with no user interface code. It lists adapters, loads Intel HEX files, puts adapters in HIDBoot mode and flashes them. It reports status, progress and warnings through callbacks, so the Windows GUI and the command line tool share the same logic.
+- **hidapi 0.16.0** in `third_party/hidapi/`: the cross-platform USB HID library (Windows, Linux through hidraw, macOS through IOKit), used under the GNU GPL v3. Only the source files needed for the three platforms are included, with hidapi's license and authors files.
+- **Linux udev rule** (`dist/linux/60-mrswitcher.rules`), so logged-in users can access the adapters and HIDBoot without root.
+- **Cross-platform Makefile**: it detects Windows, Linux or macOS.
+  - Windows (MinGW-w64, `mingw32-make`) builds `bin/MrSwitcher.exe` and `bin/mrswitcher-cli.exe`.
+  - Linux and macOS (`make` or `make cli`) build `bin/mrswitcher-cli`.
+  - New targets: `cli`, `gui`, `strip`, `clean`.
+- **Windows build script** `bin/make.ps1`. It runs `clean` and then the build from the project root, from any folder, and stops on the first error.
+- **Version information in `MrSwitcher.exe`** (`VERSIONINFO`): company, product, description, version and copyright, visible in the file's Properties → Details in Windows.
+- **License notices**: a GPL v3 header and `SPDX-License-Identifier: GPL-3.0-only` in every Retronic Design file (sources, resources, Makefile), and a "no warranty / GNU GPL v3" notice in the About box.
+- **README sections**: programs, usage, how to build on each platform, license, and third-party code.
+- **`.gitignore`** for build outputs (`*.exe`, `*.o`), Windows files (`Thumbs.db`, `desktop.ini`) and editor files (`.vscode/`, `*.swp`).
+- **This changelog.**
+
+### Changed
+
+- **License: GNU GPL v3** (`GPL-3.0-only`). `LICENSE.txt` contains the unmodified text from gnu.org. Before this, the source headers said "Proprietary, free under certain conditions" and the README said "GPLv3" without a license file.
+- **Version 1.1.0**, shown in the About box (it now uses `MSW_VERSION`) and in the `.exe` properties.
+- **Project layout**:
+  - `src/`: C sources
+  - `res/`: Windows resources (`MrSwitcher.rc`, `resource.h`, icons)
+  - `bin/`: build outputs and `make.ps1`
+  - `third_party/`: bundled libraries
+  - `dist/`: platform files
+- **The Windows GUI (`src/main.c`) uses the portable core.** The dialog, buttons, texts and icons are unchanged. The device list shows the product name of each adapter, as before.
+- **Build**:
+  - The Makefile builds to `bin/` instead of the project root.
+  - On Windows it runs its commands through `cmd.exe` and cleans with `del`, so `mingw32-make clean` works from PowerShell and cmd.
+- **HIDBoot waiting time**: after the switch command, the adapter is given up to 5 seconds to restart in HIDBoot mode (it was 4 seconds).
+
+### Fixed
+
+- **A bad HEX file no longer leaves the adapter stuck in HIDBoot mode.** The file is now loaded and checked *before* the adapter is switched to HIDBoot (it used to be read after).
+- **Errors are reported.** Problems while reading the file or flashing now show an error message and "Failed!". Before, they were ignored and the tool showed "Done!".
+- **Safer HEX parsing**:
+  - Records that would write outside the 64 KB buffer are rejected.
+  - Truncated files, empty files and files with no data are rejected with a clear message.
+  - The end-of-file record is recognized.
+  - A checksum error is still only a warning, as before.
+- **Safer flashing**:
+  - Firmware larger than the device's flash minus the 2 KB HIDBoot area is refused, as before.
+  - Rounding to an unusual page size can no longer read past the end of the buffer.
+- **The "leave bootloader" request is padded to the device's report size.** hidapi does this automatically. Before, the short request could be rejected on Windows. Errors from this request are still ignored, because the adapter may restart before it answers.
+- **USB handles are closed** after the switch command. One handle used to stay open.
+- **64-bit Windows**: the dialog procedure now returns `INT_PTR` instead of `BOOL`.
+- **Build with current MinGW-w64**:
+  - The `ddk/` header paths are no longer needed.
+  - The hard-coded `D:\libusb-win32-bin-1.2.7.1` path was removed.
+  - The build has no compiler warnings (`-Wall -Wextra`).
+
+### Removed
+
+- **Objective Development's *usbcalls* library** (`usbcalls.c`, `usbcalls.h`, `usb-windows.c`, `usb-libusb.c`, `hidsdi.h`, Copyright (C) 2006), replaced by hidapi.
+  - Its Windows part only worked on Windows, and its Linux/macOS part used the obsolete libusb 0.1 and did not support device listing.
+  - The Intel HEX parser and the HIDBoot upload protocol are still derived from Objective Development's bootloadHID, and are credited in `src/mrswitcher.c` and the README.
+- **`src/compat/`**: the temporary MinGW header shims, no longer needed with hidapi.
+- **The libusb dependency** in the Makefile.
+
+### Known limitations
+
+- **Not yet tested with a real adapter** on any platform. Both programs build with no warnings on Windows (MinGW-w64 GCC 16.2) and Linux (Ubuntu, GCC 15.2). `mrswitcher-cli` runs on both, and the HEX parser was checked with test files.
+- **macOS**: not compiled yet. A GitHub Actions build is planned.
+- **The graphical tool is Windows-only.** On Linux and macOS, use `mrswitcher-cli`. A cross-platform GUI (FLTK) is planned.
+- **Devices with several HID collections** may appear more than once in the list (as in 1.0).
+
+## [1.0] - 2022-01-01
+
+First release by Retronic Design. The sources were published on GitHub on 2022-12-21. The `MrSwitcher.exe` attached to the [v1.0 release](https://github.com/retronicdesign/Mr.Switcher/releases/tag/v1.0) was built on 2023-03-28.
+
+### Added
+
+- Windows graphical tool (Win32 dialog) to change the function of Retronic Design USB adapters by flashing new firmware:
+  1. Select the connected adapter (**ReScan...** refreshes the list).
+  2. Select the new function: an Intel HEX file (**Select...**).
+  3. Click **SWITCH!**. A progress bar and status text show "Requesting HIDboot...", "Switching..." and "Done!".
+- Supported USB devices (VID:PID):
+  - `16c0:05df`: HIDBoot bootloader (manufacturer "obdev.at", product "HIDBoot")
+  - `16c0:27dc`, `0810:e501`: joystick adapters (manufacturer "retronicdesign.com")
+  - `16c0:27da`: mouse adapter (manufacturer "retronicdesign.com")
+- Switching an adapter: Mr.Switcher sends the feature report `0x5A`, waits for the adapter to restart as HIDBoot, flashes the firmware 128 bytes at a time, then restarts the adapter.
+- Manual HIDBoot mode: if an adapter is not listed or not responding, disconnect it and reconnect it while holding button 1. It is then shown as "HIDboot" and can be flashed directly.
+- **Help/About** box with the copyright, version and the manual HIDBoot instructions.
+- USB HID communication through Objective Development's *usbcalls* library (2006), and HEX parsing and flashing based on their bootloadHID tool.
+- Makefile for MinGW (2021-01-04). The dialog resources were made with ResEdit.
+
+### Repository history
+
+- 2022-12-21: sources uploaded to GitHub ("Add files via upload") and README created.
+- 2022-12-22: README updated with the download link for `MrSwitcher.exe`.
+
+[1.1.0]: https://github.com/retronicdesign/Mr.Switcher/compare/ebb3c53...HEAD
+[1.0]: https://github.com/retronicdesign/Mr.Switcher/releases/tag/v1.0
