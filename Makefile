@@ -12,6 +12,15 @@ USBFLAGS=   -Isrc/compat
 USBLIBS=    -lhid -lsetupapi
 EXE_SUFFIX= .exe
 
+ifeq ($(OS),Windows_NT)
+SHELL:=		cmd.exe
+RM:=		del /Q /F
+fixpath=	$(subst /,\,$1)
+else
+RM:=		rm -f
+fixpath=	$1
+endif
+
 CC=				gcc
 CXX=			g++
 CFLAGS=			-O2 -Wall $(USBFLAGS) -I$(RESDIR) -mwindows -lcomdlg32
@@ -24,7 +33,7 @@ RESDIR=		res
 OBJ=		$(SRCDIR)/main.o $(SRCDIR)/usbcalls.o
 RES=		$(RESDIR)/MrSwitcher.rc
 RESO=		$(RES).res.o
-PROGRAM=	MrSwitcher$(EXE_SUFFIX)
+PROGRAM=	bin/MrSwitcher$(EXE_SUFFIX)
 
 all: $(PROGRAM)
 
@@ -36,7 +45,7 @@ strip: $(PROGRAM)
 	strip $(PROGRAM)
 
 clean:
-	rm -f $(OBJ) $(PROGRAM) $(RESO)
+	-$(RM) $(call fixpath,$(OBJ) $(PROGRAM) $(RESO))
 
 .c.o:
 	$(CC) $(ARCH_COMPILE) $(CFLAGS) -c $*.c -o $*.o
