@@ -1,3 +1,2 @@
-/bin
+/bin/*.exe
 *.o
-/MrSwitcher.exe

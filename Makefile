@@ -6,8 +6,10 @@
 # Copyright (C) 2021-2022 Retronic Design
 # SPDX-License-Identifier: GPL-3.0-only
 # Licensed under the GNU General Public License version 3. See LICENSE.txt.
-USBFLAGS=   -ID:\libusb-win32-bin-1.2.7.1\include
-USBLIBS=    -lhid -lsetupapi -LD:\libusb-win32-bin-1.2.7.1\lib D:\libusb-win32-bin-1.2.7.1\lib\gcc\libusb.a
+# Modern MinGW-w64 has the HID headers in include/ instead of include/ddk/;
+# src/compat forwards the old <ddk/...> paths used by the usbcalls library.
+USBFLAGS=   -Isrc/compat
+USBLIBS=    -lhid -lsetupapi
 EXE_SUFFIX= .exe
 
 CC=				gcc
