@@ -23,13 +23,14 @@ On Windows, the graphical tool looks and works as before.
   - `mrswitcher-cli switch FILE.hex [-d N]` flashes `FILE.hex` to adapter `N`. `-d` can be omitted when exactly one adapter is connected.
   - `mrswitcher-cli version` shows the version, copyright and license.
   - Exit codes: `0` on success, `1` on error, `2` on invalid usage.
+- **Unit tests** (`tests/test_mrswitcher.c`, `make test`): 21 tests of the core, run with a simulated adapter and HIDBoot bootloader in place of hidapi, so no hardware is needed. They cover the Intel HEX parser (valid files, checksum warnings, ignored records, truncated, empty and missing files), device detection, and switching and flashing: the switch command, flashed content and addresses, page rounding, progress and status messages, and every error case (unsupported device, bad file, timeout, open failure, firmware too big, upload error, short info report).
 - **Portable core** (`src/mrswitcher.c`, `src/mrswitcher.h`) with no user interface code. It lists adapters, loads Intel HEX files, puts adapters in HIDBoot mode and flashes them. It reports status, progress and warnings through callbacks, so the Windows GUI and the command line tool share the same logic.
 - **hidapi 0.16.0** in `third_party/hidapi/`: the cross-platform USB HID library (Windows, Linux through hidraw, macOS through IOKit), used under the GNU GPL v3. Only the source files needed for the three platforms are included, with hidapi's license and authors files.
 - **Linux udev rule** (`dist/linux/60-mrswitcher.rules`), so logged-in users can access the adapters and HIDBoot without root.
 - **Cross-platform Makefile**: it detects Windows, Linux or macOS.
   - Windows (MinGW-w64, `mingw32-make`) builds `bin/MrSwitcher.exe` and `bin/mrswitcher-cli.exe`.
   - Linux and macOS (`make`) build `bin/mrswitcher` (graphical tool) when FLTK 1.4 is installed, and `bin/mrswitcher-cli`. `make cli` builds only the command line tool.
-  - New targets: `cli`, `gui`, `strip`, `clean`.
+  - New targets: `cli`, `gui`, `test`, `strip`, `clean`.
   - `make FLTK_STATIC=1` links FLTK into the Linux / macOS graphical tool, so users do not need FLTK installed.
 - **Build scripts** `bin/make.ps1` (Windows) and `bin/make.sh` (Linux, macOS). They run `clean` and then the build from the project root, from any folder, and stop on the first error. `make.sh` also says which packages to install when the compiler or FLTK is missing.
 - **Release packages** in `bin/release/` (not in git): `mrswitcher-1.1.0-windows-x64.zip` (`MrSwitcher.exe`, `mrswitcher-cli.exe`) and `mrswitcher-1.1.0-linux-x86_64.tar.gz` (`mrswitcher`, `mrswitcher-cli`, udev rule), each with `LICENSE.txt` and `README.md`.

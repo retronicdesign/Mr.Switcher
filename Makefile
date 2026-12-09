@@ -68,10 +68,11 @@ GUI_OBJ=	$(SRCDIR)/gui_fltk.o
 endif
 ICONS_H=	$(SRCDIR)/gui_icons.h
 ICONS=		mainicon usb_gear usb_diskette
+TEST=		tests/test_mrswitcher$(EXE)
 RES=		$(RESDIR)/MrSwitcher.rc
 RESO=		$(RES).res.o
 
-.PHONY: all cli gui strip clean
+.PHONY: all cli gui test strip clean
 
 all: $(CLI) $(GUI)
 
@@ -104,6 +105,13 @@ $(ICONS_H): $(foreach i,$(ICONS),$(RESDIR)/$(i).ico)
 	  done ) > $@
 endif
 
+# Unit tests: the core with a simulated hidapi (no hardware, no hidapi library)
+test: $(TEST)
+	$(if $(filter windows,$(PLATFORM)),$(call fixpath,$(TEST)),./$(TEST))
+
+$(TEST): tests/test_mrswitcher.c $(SRCDIR)/mrswitcher.c $(SRCDIR)/mrswitcher.h
+	$(CC) $(CFLAGS) -o $@ $<
+
 $(SRCDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/mrswitcher.h
 	$(CC) $(CFLAGS) -I$(RESDIR) -c $< -o $@
 
@@ -118,7 +126,7 @@ strip: all
 
 clean:
 ifeq ($(PLATFORM),windows)
-	-$(RM) $(call fixpath,$(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(GUI) $(RESO))
+	-$(RM) $(call fixpath,$(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(GUI) $(RESO) $(TEST)) 2>nul
 else
-	-$(RM) $(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) bin/mrswitcher $(ICONS_H)
+	-$(RM) $(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) bin/mrswitcher $(ICONS_H) $(TEST)
 endif

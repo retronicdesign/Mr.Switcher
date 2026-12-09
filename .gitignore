@@ -3,6 +3,8 @@
 *.o
 /bin/mrswitcher
 /bin/mrswitcher-cli
+/tests/test_mrswitcher
+/mrswitcher_test.hex
 
 # Release packages (published as GitHub Release assets, not in git)
 /bin/release/

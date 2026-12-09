@@ -38,6 +38,10 @@ Programs are built in `bin/`.
   `sudo cp dist/linux/60-mrswitcher.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger`, then reconnect the adapter.
 - **macOS**: `xcode-select --install` and `brew install fltk`, then run `./bin/make.sh` or `make`.
 
+### Tests
+
+Run the unit tests with `mingw32-make test` (Windows) or `make test` (Linux, macOS). They check the core (`src/mrswitcher.c`): the Intel HEX parser, device detection, and the whole switch and flash sequence, including its error cases. A simulated adapter and HIDBoot bootloader replace the USB library, so no adapter is needed.
+
 ## License
 
 Copyright (C) 2021-2026 Retronic Design.

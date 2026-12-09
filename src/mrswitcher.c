@@ -59,7 +59,9 @@ static const struct { unsigned short vid, pid; } known_ids[] = {
 };
 
 #define SWITCH_COMMAND      0x5A    /* feature report that requests HIDBoot */
+#ifndef BOOT_WAIT_TRIES                 /* overridable for the unit tests */
 #define BOOT_WAIT_TRIES     50      /* x 100 ms */
+#endif
 #define BOOTLOADER_SIZE     2048    /* flash reserved for HIDBoot itself */
 
 /* HIDBoot feature reports */
