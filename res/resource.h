@@ -1,4 +1,4 @@
-/* Copyright (C) 2021-2022 Retronic Design
+/* Copyright (C) 2021-2026 Retronic Design
  * SPDX-License-Identifier: GPL-3.0-only
  * Licensed under the GNU General Public License version 3. See LICENSE.txt.
  */

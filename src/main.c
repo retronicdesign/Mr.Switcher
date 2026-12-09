@@ -5,7 +5,7 @@
  * Author: Francis Gradel, B.Eng. (Retronic Design)
  * Modified Date: 2022-01-01
  * Tabsize: 4
- * Copyright (C) 2021-2022 Retronic Design
+ * Copyright (C) 2021-2026 Retronic Design
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * This program is free software: you can redistribute it and/or modify
@@ -194,7 +194,7 @@ static INT_PTR CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARA
                     return TRUE;
                 // Bouton HELP / ABOUT
                 case IDHELP:
-                    CustomMessageBox(hwndDlg, "(C) 2022 Retronic Design\nVersion " MSW_VERSION "\n\nThis program comes with ABSOLUTELY NO WARRANTY.\nIt is free software, licensed under the GNU GPL v3.\n\n**Note:**\nIf your controller is not listed or not responding, disconnect the USB adapter and reconnect it while holding button 1.\nIt will then be shown as \"HIDboot\".", "About Mr.Switcher", MB_OK, IDI_MAINICON);
+                    CustomMessageBox(hwndDlg, "(C) 2021-2026 Retronic Design\nVersion " MSW_VERSION "\n\nThis program comes with ABSOLUTELY NO WARRANTY.\nIt is free software, licensed under the GNU GPL v3.\n\n**Note:**\nIf your controller is not listed or not responding, disconnect the USB adapter and reconnect it while holding button 1.\nIt will then be shown as \"HIDboot\".", "About Mr.Switcher", MB_OK, IDI_MAINICON);
                     return TRUE;
             }
     }

@@ -30,7 +30,8 @@ On Windows, the graphical tool looks and works as before.
   - Windows (MinGW-w64, `mingw32-make`) builds `bin/MrSwitcher.exe` and `bin/mrswitcher-cli.exe`.
   - Linux and macOS (`make`) build `bin/mrswitcher` (graphical tool) when FLTK 1.4 is installed, and `bin/mrswitcher-cli`. `make cli` builds only the command line tool.
   - New targets: `cli`, `gui`, `strip`, `clean`.
-- **Windows build script** `bin/make.ps1`. It runs `clean` and then the build from the project root, from any folder, and stops on the first error.
+- **Build scripts** `bin/make.ps1` (Windows) and `bin/make.sh` (Linux, macOS). They run `clean` and then the build from the project root, from any folder, and stop on the first error. `make.sh` also says which packages to install when the compiler or FLTK is missing.
+- **`.gitattributes`**, so shell scripts keep LF line endings even when checked out on Windows.
 - **Version information in `MrSwitcher.exe`** (`VERSIONINFO`): company, product, description, version and copyright, visible in the file's Properties → Details in Windows.
 - **License notices**: a GPL v3 header and `SPDX-License-Identifier: GPL-3.0-only` in every Retronic Design file (sources, resources, Makefile), and a "no warranty / GNU GPL v3" notice in the About box.
 - **README sections**: programs, usage, how to build on each platform, license, and third-party code.
@@ -40,6 +41,7 @@ On Windows, the graphical tool looks and works as before.
 ### Changed
 
 - **License: GNU GPL v3** (`GPL-3.0-only`). `LICENSE.txt` contains the unmodified text from gnu.org. Before this, the source headers said "Proprietary, free under certain conditions" and the README said "GPLv3" without a license file.
+- **Copyright notices: "Copyright (C) 2021-2026 Retronic Design"** in the README, the source headers, the About boxes, `mrswitcher-cli version` and the `.exe` properties (1.0 showed "(C) 2022").
 - **Version 1.1.0**, shown in the About box (it now uses `MSW_VERSION`) and in the `.exe` properties.
 - **Project layout**:
   - `src/`: C sources

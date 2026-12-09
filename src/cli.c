@@ -1,7 +1,7 @@
 /* Name: cli.c
  * Project: MrSwitcher
  * Description: Command line interface (Windows, Linux, macOS).
- * Copyright (C) 2021-2022 Retronic Design
+ * Copyright (C) 2021-2026 Retronic Design
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * This program is free software: you can redistribute it and/or modify
@@ -41,7 +41,7 @@ static void usage(FILE *out)
 
 static void print_version(void)
 {
-    printf("Mr.Switcher %s - Copyright (C) 2021-2022 Retronic Design\n"
+    printf("Mr.Switcher %s - Copyright (C) 2021-2026 Retronic Design\n"
            "This program comes with ABSOLUTELY NO WARRANTY.\n"
            "It is free software, licensed under the GNU GPL v3.\n", MSW_VERSION);
 }

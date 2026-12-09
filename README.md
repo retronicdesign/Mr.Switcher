@@ -25,11 +25,11 @@ If an adapter is not listed or not responding, disconnect it and reconnect it wh
 Programs are built in `bin/`.
 
 - **Windows**: install [MinGW-w64](https://winlibs.com/) (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run `.\bin\make.ps1` or `mingw32-make`.
-- **Linux**: `sudo apt install build-essential libudev-dev libfltk1.4-dev`, then `make`.
+- **Linux**: `sudo apt install build-essential libudev-dev libfltk1.4-dev`, then run `./bin/make.sh` or `make`.
   Without FLTK (`libfltk1.4-dev`), `make` builds only the command line tool.
   To use the adapters without root, install the udev rule:
   `sudo cp dist/linux/60-mrswitcher.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger`, then reconnect the adapter.
-- **macOS**: `xcode-select --install` and `brew install fltk`, then `make`.
+- **macOS**: `xcode-select --install` and `brew install fltk`, then run `./bin/make.sh` or `make`.
 
 ## License
 

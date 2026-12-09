@@ -3,7 +3,7 @@
 # Author Francis Gradel, B.Eng. (Retronic Design)
 # Modified Date: 2021-01-04
 # Tabsize: 4
-# Copyright (C) 2021-2022 Retronic Design
+# Copyright (C) 2021-2026 Retronic Design
 # SPDX-License-Identifier: GPL-3.0-only
 # Licensed under the GNU General Public License version 3. See LICENSE.txt.
 #
@@ -118,5 +118,5 @@ clean:
 ifeq ($(PLATFORM),windows)
 	-$(RM) $(call fixpath,$(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(GUI) $(RESO))
 else
-	-$(RM) $(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(GUI) $(ICONS_H)
+	-$(RM) $(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) bin/mrswitcher $(ICONS_H)
 endif

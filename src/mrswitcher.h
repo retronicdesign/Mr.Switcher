@@ -2,7 +2,7 @@
  * Project: MrSwitcher
  * Description: Portable core: find adapters, load Intel HEX files, switch
  *              adapters to HIDBoot and flash them. No user interface code.
- * Copyright (C) 2021-2022 Retronic Design
+ * Copyright (C) 2021-2026 Retronic Design
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * This program is free software: you can redistribute it and/or modify

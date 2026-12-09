@@ -3,7 +3,7 @@
  * Description: Cross-platform user interface (FLTK 1.4) for Linux and macOS,
  *              built on the portable core in mrswitcher.c. Same layout and
  *              behavior as the Windows dialog in main.c.
- * Copyright (C) 2021-2022 Retronic Design
+ * Copyright (C) 2021-2026 Retronic Design
  * SPDX-License-Identifier: GPL-3.0-only
  *
  * This program is free software: you can redistribute it and/or modify
@@ -183,7 +183,7 @@ static void DoHelp(Fl_Widget *, void *)
     icon->box(FL_NO_BOX);
     icon->image(image);
     fl_message_title("About Mr.Switcher");
-    fl_message("(C) 2022 Retronic Design\nVersion " MSW_VERSION "\n\n"
+    fl_message("(C) 2021-2026 Retronic Design\nVersion " MSW_VERSION "\n\n"
                "This program comes with ABSOLUTELY NO WARRANTY.\n"
                "It is free software, licensed under the GNU GPL v3.\n\n"
                "Note:\n"
