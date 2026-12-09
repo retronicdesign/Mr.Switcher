@@ -6,6 +6,9 @@
 Thumbs.db
 desktop.ini
 
+# Mac
+.DS_Store
+
 # Editors
 .vscode/
 *.swp
