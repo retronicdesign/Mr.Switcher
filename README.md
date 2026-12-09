@@ -20,6 +20,13 @@ mrswitcher-cli version                   Show version and license
 
 If an adapter is not listed or not responding, disconnect it and reconnect it while holding button 1: it will then be shown as "HIDboot".
 
+## Screenshots
+
+| | Windows (`MrSwitcher.exe`) | Linux (`mrswitcher`) |
+|---|---|---|
+| Main window | ![Mr.Switcher main window on Windows](docs/windows-main.png) | ![Mr.Switcher main window on Linux](docs/linux-main.png) |
+| About | ![Mr.Switcher About box on Windows](docs/windows-about.png) | ![Mr.Switcher About box on Linux](docs/linux-about.png) |
+
 ## Building
 
 Programs are built in `bin/`.
