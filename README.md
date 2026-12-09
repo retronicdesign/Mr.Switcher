@@ -86,4 +86,12 @@ SPDX-License-Identifier: `GPL-3.0-only`
 - [ResEdit](http://www.resedit.net/): editor used for the Windows dialog (`res/MrSwitcher.rc`)
 
 ## Acknowledgements
- Francis-Olivier Gradel, B.ing.
+
+- **Francis-Olivier Gradel, B.ing.** ([Retronic Design](https://www.retronicdesign.com/)): original author of Mr.Switcher and of the Retronic Design USB adapters it flashes.
+- **Simon Charest** ([SLCTI](https://www.slcti.ca/)): ported Mr.Switcher to Linux and macOS (2026).
+- **Christian Starkjohann** and [OBJECTIVE DEVELOPMENT Software GmbH](https://www.obdev.at/): [V-USB](https://www.obdev.at/products/vusb/) and the [bootloadHID](https://www.obdev.at/products/vusb/bootloadhid.html) bootloader used by the adapters. Mr.Switcher's HEX parser and upload protocol come from bootloadHID, and versions up to 1.0 used their *usbcalls* library.
+- **Alan Ott** (Signal 11 Software) and the [hidapi contributors](https://github.com/libusb/hidapi): the cross-platform USB HID library that lets Mr.Switcher run on Windows, Linux and macOS.
+- **Bill Spitzak** and the [FLTK team](https://www.fltk.org/): the toolkit behind the Linux and macOS graphical tool.
+- The [MinGW-w64](https://www.mingw-w64.org/) project and **Brecht Sanders** ([WinLibs](https://winlibs.com/)): the Windows compiler toolchain.
+- The [Free Software Foundation](https://www.fsf.org/): the GNU General Public License, GCC and GNU Make.
+- [Claude Code](https://claude.com/product/claude-code) (Anthropic): assisted with the 2026 port to hidapi, the portable core, the command line tool, the FLTK interface and the documentation.
