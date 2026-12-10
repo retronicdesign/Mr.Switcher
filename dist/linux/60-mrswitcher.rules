@@ -1,13 +1,15 @@
-# Mr.Switcher udev rule: lets the logged-in user access Retronic Design
-# USB adapters and the HIDBoot bootloader without root.
+# Mr.Switcher udev rule: lets the logged-in user (uaccess) and members of
+# the plugdev group access Retronic Design USB adapters and the HIDBoot
+# bootloader without root. The plugdev group also covers sessions without a
+# local seat, such as WSL (with usbipd-win) or SSH.
 # Install:
 #   sudo cp 60-mrswitcher.rules /etc/udev/rules.d/
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
 
 # HIDBoot bootloader
-KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05df", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05df", TAG+="uaccess", MODE="0660", GROUP="plugdev"
 # Joystick adapters
-KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27dc", TAG+="uaccess"
-KERNEL=="hidraw*", ATTRS{idVendor}=="0810", ATTRS{idProduct}=="e501", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27dc", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+KERNEL=="hidraw*", ATTRS{idVendor}=="0810", ATTRS{idProduct}=="e501", TAG+="uaccess", MODE="0660", GROUP="plugdev"
 # Mouse adapter
-KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27da", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="27da", TAG+="uaccess", MODE="0660", GROUP="plugdev"

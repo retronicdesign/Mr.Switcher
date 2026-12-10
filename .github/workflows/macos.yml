@@ -1,5 +1,5 @@
 # Builds the macOS package (universal: Apple silicon and Intel).
-# Started by bin/make.ps1 and bin/deploy.ps1 (gh workflow run macos.yml),
+# Started by scripts/make.ps1 and scripts/deploy.ps1 (gh workflow run macos.yml),
 # or by hand from the Actions tab. The package is kept as the "macos" artifact.
 name: macOS package
 
@@ -38,7 +38,7 @@ jobs:
           cmake --install fltk-build
 
       - name: Build and package Mr.Switcher
-        run: ./bin/make.sh --release
+        run: ./scripts/make.sh --release
         env:
           FLTK_CONFIG: ${{ runner.temp }}/fltk/bin/fltk-config
           ARCH_FLAGS: -arch arm64 -arch x86_64 -mmacosx-version-min=11.0
@@ -46,5 +46,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos
-          path: bin/release/*.zip
+          path: build/release/*.zip
           if-no-files-found: error

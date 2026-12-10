@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mr.Switcher
+GenericName=USB Joystick Adapter Flasher
+Comment=Switch Retronic Design USB adapters to a new function
+Exec=mrswitcher
+Icon=mrswitcher
+Terminal=false
+Categories=Utility;
+Keywords=retronic;joystick;adapter;usb;firmware;hidboot;

@@ -13,11 +13,11 @@
     src/version.h and CHANGELOG.md and brings the copyright year up to date.
 
 .EXAMPLE
-    .\bin\version.ps1                  # shows the current version
+    .\scripts\version.ps1                  # shows the current version
 .EXAMPLE
-    .\bin\version.ps1 -Bump patch      # 1.1.1 -> 1.1.2 (also: minor, major)
+    .\scripts\version.ps1 -Bump patch      # 1.1.1 -> 1.1.2 (also: minor, major)
 .EXAMPLE
-    .\bin\version.ps1 -Set 1.2.0
+    .\scripts\version.ps1 -Set 1.2.0
 #>
 [CmdletBinding(DefaultParameterSetName = 'Show')]
 param(

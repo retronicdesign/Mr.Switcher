@@ -4,6 +4,24 @@ All notable changes to Mr.Switcher are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - Unreleased
+
+### Added
+
+- **`make install` and `make uninstall`** (Linux, macOS): install the programs in `$(PREFIX)/bin` (`PREFIX=/usr/local` by default, `DESTDIR` for packaging); on Linux also the udev rule (`/etc/udev/rules.d/`, reloaded automatically), an application menu entry (`mrswitcher.desktop`) and its icon.
+- **Application menu entry and icon for Linux** (`dist/linux/mrswitcher.desktop`, `dist/linux/mrswitcher.png`), also included in the Linux package.
+- **Continuous integration** (`.github/workflows/ci.yml`): every push and pull request is built and tested on Windows, Linux and macOS, and `make install` is checked on Linux.
+- **Release folders**: `scripts/make.ps1` also extracts each package next to it, so the programs of every system are available as is.
+
+### Changed
+
+- **Project layout**, following common conventions:
+  - the build scripts moved from `bin/` to `scripts/` (`scripts/make.ps1`, `make.sh`, `test.ps1`, `version.ps1`, `deploy.ps1`);
+  - everything generated goes to `build/`: programs, object files, generated header and test program in `build/windows/`, `build/linux/` or `build/macos/` (so Windows and WSL builds of the same folder do not mix), and release packages in `build/release/`. The source folders only hold sources.
+- **Makefile**: honors the usual `CFLAGS`, `CXXFLAGS`, `CPPFLAGS` and `LDFLAGS` from the command line or the environment (defaults: `-O2`).
+- **udev rule**: also gives access to members of the `plugdev` group (`MODE="0660", GROUP="plugdev"`), which works where `uaccess` does not, such as WSL with usbipd-win or SSH sessions.
+- **Line endings**: `.gitattributes` normalizes every text file (`* text=auto`), keeps LF for shell scripts and CRLF for PowerShell scripts, and marks images and archives as binary.
+
 ## [1.1.1] - 2026-12-09
 
 ### Added
@@ -147,6 +165,7 @@ First release by Retronic Design. The sources were published on GitHub on 2022-1
 - 2022-12-21: sources uploaded to GitHub ("Add files via upload") and README created.
 - 2022-12-22: README updated with the download link for `MrSwitcher.exe`.
 
+[1.1.2]: https://github.com/retronicdesign/Mr.Switcher/compare/v1.1.1...HEAD
 [1.1.1]: https://github.com/retronicdesign/Mr.Switcher/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/retronicdesign/Mr.Switcher/compare/ebb3c53...v1.1.0
 [1.0]: https://github.com/retronicdesign/Mr.Switcher/releases/tag/v1.0

@@ -1,5 +1,7 @@
 # Mr.Switcher
 
+[![CI](https://github.com/retronicdesign/Mr.Switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/retronicdesign/Mr.Switcher/actions/workflows/ci.yml)
+
 This repository contains sources of the Mr.Switcher utility to flash USB Joystick Adapters from Retronic Design. This code is provided under the GNU General Public License version 3 (GPL-3.0-only, see [LICENSE.txt](LICENSE.txt)) and does not offer any warranty whatsoever. This is for development and testing purposes.
 
 Download the [latest release](https://github.com/retronicdesign/Mr.Switcher/releases/latest) for Windows, Linux or macOS to flash your adapters.
@@ -29,36 +31,46 @@ If an adapter is not listed or not responding, disconnect it and reconnect it wh
 
 ## Building
 
-Programs are built in `bin/`.
+Everything generated goes to `build/` (not in git): the programs and their intermediate files in `build/windows/`, `build/linux/` or `build/macos/`, and the release packages in `build/release/` (see below). Deleting `build/` brings the project back to its sources.
 
-- **Windows**: install [MinGW-w64](https://winlibs.com/) (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run `.\bin\make.ps1` or `mingw32-make`.
-- **Linux**: `sudo apt install build-essential libudev-dev libfltk1.4-dev`, then run `./bin/make.sh` or `make`.
-  Without FLTK (`libfltk1.4-dev`), `make` builds only the command line tool.
-  To use the adapters without root, install the udev rule:
-  `sudo cp dist/linux/60-mrswitcher.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger`, then reconnect the adapter.
-- **macOS**: `xcode-select --install` and `brew install fltk`, then run `./bin/make.sh` or `make`.
+- **Windows**: install [MinGW-w64](https://winlibs.com/) (e.g. `winget install BrechtSanders.WinLibs.POSIX.UCRT`), then run `.\scripts\make.ps1` or `mingw32-make`.
+- **Linux**: `sudo apt install build-essential libudev-dev libfltk1.4-dev`, then run `make` (or `./scripts/make.sh`), and `sudo make install` to install:
+  - the programs in `/usr/local/bin` (`PREFIX=` to change it, `DESTDIR=` for packaging);
+  - the udev rule in `/etc/udev/rules.d/`, so the adapters can be used without root (members of the `plugdev` group, or the logged-in user); reconnect the adapter afterwards;
+  - the application menu entry and its icon.
+
+  `sudo make uninstall` removes them. Without FLTK (`libfltk1.4-dev`), `make` builds only the command line tool.
+- **macOS**: `xcode-select --install` and `brew install fltk`, then run `make` (or `./scripts/make.sh`), and `sudo make install` to install the programs in `/usr/local/bin`.
+
+The Makefile takes the usual `CFLAGS`, `CXXFLAGS`, `CPPFLAGS` and `LDFLAGS` from the command line or the environment.
+
+### Continuous integration
+
+On every push and pull request, GitHub Actions (`.github/workflows/ci.yml`) builds every program and runs the unit tests on Windows, Linux and macOS, and checks `make install` on Linux.
 
 ### Release packages
 
-`.\bin\make.ps1` (Windows) builds every program and the release packages in `bin/release/`:
+`.\scripts\make.ps1` (Windows) builds every program and the release packages in `build/release/`:
 
 - **Windows**: `mrswitcher-VERSION-windows-x64.zip`, built with MinGW-w64, after the unit tests.
-- **Linux**: `mrswitcher-VERSION-linux-x86_64.tar.gz`, built in [WSL](https://learn.microsoft.com/windows/wsl/) (Ubuntu) with `./bin/make.sh --release`, FLTK linked statically.
+- **Linux**: `mrswitcher-VERSION-linux-x86_64.tar.gz`, built in [WSL](https://learn.microsoft.com/windows/wsl/) (Ubuntu) with `./scripts/make.sh --release`, FLTK linked statically, with the udev rule, the application menu entry and its icon.
 - **macOS**: `mrswitcher-VERSION-macos-universal.zip` (`MrSwitcher.app` and `mrswitcher-cli`, for Apple silicon and Intel), built on GitHub Actions (`.github/workflows/macos.yml`) from the branch as pushed to GitHub, because a Mac build needs macOS.
 
-`.\bin\make.ps1 -Windows` (or `-Linux`, `-MacOS`) builds only those. On Linux or macOS, `./bin/make.sh --release` builds the package of that system.
+Each package is also extracted next to it (`build/release/mrswitcher-VERSION-windows-x64/`, `...-linux-x86_64/`, `...-macos-universal/`), so the graphical and command line programs of every system are available as is.
+
+`.\scripts\make.ps1 -Windows` (or `-Linux`, `-MacOS`) builds only those. On Linux or macOS, `./scripts/make.sh --release` builds the package of that system.
 
 ### Versions and releases
 
 The version, release date and copyright are in `src/version.h`; every program and the Windows version information use them. Changes are described in [CHANGELOG.md](CHANGELOG.md), under `## [X.Y.Z] - Unreleased` until they are published.
 
-- `.\bin\version.ps1` shows the version; `.\bin\version.ps1 -Bump patch` (or `minor`, `major`, or `-Set X.Y.Z`) starts a new one in `src/version.h` and `CHANGELOG.md`.
-- `.\bin\deploy.ps1 -DryRun` checks, dates and builds the release without publishing anything.
-- `.\bin\deploy.ps1` publishes it: dates it today in `src/version.h` and `CHANGELOG.md` (and updates the copyright year), builds and tests every package, commits and tags `vX.Y.Z`, pushes, and creates the GitHub release with the packages and the CHANGELOG notes. It needs the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
+- `.\scripts\version.ps1` shows the version; `.\scripts\version.ps1 -Bump patch` (or `minor`, `major`, or `-Set X.Y.Z`) starts a new one in `src/version.h` and `CHANGELOG.md`.
+- `.\scripts\deploy.ps1 -DryRun` checks, dates and builds the release without publishing anything.
+- `.\scripts\deploy.ps1` publishes it: dates it today in `src/version.h` and `CHANGELOG.md` (and updates the copyright year), builds and tests every package, commits and tags `vX.Y.Z`, pushes, and creates the GitHub release with the packages and the CHANGELOG notes. It needs the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
 
 ### Tests
 
-Run the unit tests with `.\bin\test.ps1` (Windows and Linux through WSL; `-Windows` or `-Linux` for one of them), `mingw32-make test` (Windows) or `make test` (Linux, macOS). Every package build also runs them, including the macOS build on GitHub Actions. They check the core (`src/mrswitcher.c`): the Intel HEX parser, device detection, and the whole switch and flash sequence, including its error cases. A simulated adapter and HIDBoot bootloader replace the USB library, so no adapter is needed.
+Run the unit tests with `.\scripts\test.ps1` (Windows and Linux through WSL; `-Windows` or `-Linux` for one of them), `mingw32-make test` (Windows) or `make test` (Linux, macOS). Every package build also runs them, including the macOS build on GitHub Actions. They check the core (`src/mrswitcher.c`): the Intel HEX parser, device detection, and the whole switch and flash sequence, including its error cases. A simulated adapter and HIDBoot bootloader replace the USB library, so no adapter is needed.
 
 ## License
 
@@ -81,8 +93,8 @@ SPDX-License-Identifier: `GPL-3.0-only`
 - [C](https://en.wikipedia.org/wiki/C_(programming_language)): core, command line tool and Windows GUI
 - [C++](https://en.wikipedia.org/wiki/C%2B%2B): Linux / macOS GUI
 - [Makefile](https://en.wikipedia.org/wiki/Make_(software)) with [GNU Make](https://www.gnu.org/software/make/) (`mingw32-make` on Windows)
-- [PowerShell](https://learn.microsoft.com/powershell/): build, version and release scripts (`bin/make.ps1`, `bin/test.ps1`, `bin/version.ps1`, `bin/deploy.ps1`)
-- [POSIX shell](https://en.wikipedia.org/wiki/Unix_shell): Linux / macOS build script (`bin/make.sh`)
+- [PowerShell](https://learn.microsoft.com/powershell/): build, version and release scripts (`scripts/make.ps1`, `scripts/test.ps1`, `scripts/version.ps1`, `scripts/deploy.ps1`)
+- [POSIX shell](https://en.wikipedia.org/wiki/Unix_shell): Linux / macOS build script (`scripts/make.sh`)
 - [Git](https://git-scm.com/): version control
 - [GitHub Actions](https://docs.github.com/actions) and [GitHub CLI](https://cli.github.com/): macOS build and releases
 

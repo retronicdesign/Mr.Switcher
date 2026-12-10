@@ -7,10 +7,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Licensed under the GNU General Public License version 3. See LICENSE.txt.
 #
-# Builds, in bin/:
+# Builds, in build/<system>/ (not in git):
 #   Windows (MinGW-w64, mingw32-make):   MrSwitcher.exe (GUI), mrswitcher-cli.exe
 #   Linux (gcc, make, libudev-dev):      mrswitcher (GUI, needs FLTK 1.4), mrswitcher-cli
 #   macOS (Xcode command line tools):    mrswitcher (GUI, needs FLTK 1.4), mrswitcher-cli
+# Release packages: scripts/make.ps1 (Windows) or scripts/make.sh --release.
+#
+# Targets: all (default), cli, gui, test, strip, clean,
+#          install, uninstall (Linux, macOS; PREFIX=/usr/local, DESTDIR).
+# CFLAGS, CXXFLAGS, CPPFLAGS and LDFLAGS can be given on the command line or
+# in the environment; ARCH_FLAGS adds flags to every compile and link, e.g.
+#   make ARCH_FLAGS="-arch arm64 -arch x86_64 -mmacosx-version-min=11.0"
 
 SRCDIR=		src
 RESDIR=		res
@@ -22,6 +29,9 @@ else
 PLATFORM:=	$(if $(filter Darwin,$(shell uname -s)),macos,linux)
 endif
 
+# One folder per system, so Windows and WSL builds of the same folder do not mix.
+BUILD=		build/$(PLATFORM)
+
 ifeq ($(PLATFORM),windows)
 SHELL:=		cmd.exe
 RM:=		del /Q /F
@@ -31,7 +41,7 @@ CXX=		g++
 EXE=		.exe
 HIDAPI_DIR=	$(HIDAPI)/windows
 LIBS=
-GUI=		bin/MrSwitcher.exe
+GUI=		$(BUILD)/MrSwitcher.exe
 else
 RM:=		rm -f
 fixpath=	$1
@@ -40,7 +50,7 @@ FLTK_CONFIG?=	fltk-config
 # FLTK_STATIC=1 links FLTK into the program (for distribution)
 FLTK_LDFLAGS=	$(shell $(FLTK_CONFIG) --use-images $(if $(FLTK_STATIC),--ldstaticflags,--ldflags))
 ifneq ($(shell command -v $(FLTK_CONFIG) 2>/dev/null),)
-GUI=		bin/mrswitcher
+GUI=		$(BUILD)/mrswitcher
 else
 GUI=
 $(info FLTK 1.4 not found (fltk-config): building the command line tool only.)
@@ -54,29 +64,45 @@ LIBS=		-ludev
 endif
 endif
 
-# ARCH_FLAGS: extra compile and link flags, e.g. a macOS universal build:
-#   make ARCH_FLAGS="-arch arm64 -arch x86_64 -mmacosx-version-min=11.0"
+# User flags (defaults only; the command line or the environment wins)
+CFLAGS?=	-O2
+CXXFLAGS?=	-O2
+CPPFLAGS?=
+LDFLAGS?=
 ARCH_FLAGS?=
-CFLAGS=		-O2 -Wall -Wextra -I$(SRCDIR) -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR) $(ARCH_FLAGS)
-HIDAPI_CFLAGS=	-O2 -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR) $(ARCH_FLAGS)
-CXXFLAGS=	-O2 -Wall -Wextra -I$(SRCDIR) $(ARCH_FLAGS)
+WARNINGS=	-Wall -Wextra
+INCLUDES=	-I$(SRCDIR) -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR)
+ALL_CFLAGS=		$(WARNINGS) $(INCLUDES) $(CPPFLAGS) $(CFLAGS) $(ARCH_FLAGS)
+HIDAPI_CFLAGS=	-I$(HIDAPI)/hidapi -I$(HIDAPI_DIR) $(CPPFLAGS) $(CFLAGS) $(ARCH_FLAGS)
+ALL_CXXFLAGS=	$(WARNINGS) -I$(SRCDIR) -I$(BUILD) $(CPPFLAGS) $(CXXFLAGS) $(ARCH_FLAGS)
+ALL_LDFLAGS=	$(LDFLAGS) $(ARCH_FLAGS)
 HEADERS=	$(SRCDIR)/mrswitcher.h $(SRCDIR)/version.h
 
-CORE_OBJ=	$(SRCDIR)/mrswitcher.o $(HIDAPI_DIR)/hid.o
-CLI=		bin/mrswitcher-cli$(EXE)
-CLI_OBJ=	$(SRCDIR)/cli.o
+# Everything generated goes to $(BUILD)/: programs, object files, generated
+# header and test program. The source folders only hold sources.
+CORE_OBJ=	$(BUILD)/mrswitcher.o $(BUILD)/hid.o
+CLI=		$(BUILD)/mrswitcher-cli$(EXE)
+CLI_OBJ=	$(BUILD)/cli.o
 ifeq ($(PLATFORM),windows)
-GUI_OBJ=	$(SRCDIR)/main.o
+GUI_OBJ=	$(BUILD)/main.o
 else
-GUI_OBJ=	$(SRCDIR)/gui_fltk.o
+GUI_OBJ=	$(BUILD)/gui_fltk.o
 endif
-ICONS_H=	$(SRCDIR)/gui_icons.h
+ICONS_H=	$(BUILD)/gui_icons.h
 ICONS=		mainicon usb_gear usb_diskette
-TEST=		tests/test_mrswitcher$(EXE)
+TEST=		$(BUILD)/test_mrswitcher$(EXE)
 RES=		$(RESDIR)/MrSwitcher.rc
-RESO=		$(RES).res.o
+RESO=		$(BUILD)/MrSwitcher.res.o
 
-.PHONY: all cli gui test strip clean
+# Installation (Linux, macOS)
+PREFIX?=	/usr/local
+BINDIR?=	$(PREFIX)/bin
+DATADIR?=	$(PREFIX)/share
+# udev only reads rules from /etc/udev and /usr/lib/udev, whatever PREFIX is
+UDEVDIR?=	/etc/udev/rules.d
+INSTALL?=	install
+
+.PHONY: all cli gui test strip clean install uninstall
 
 all: $(CLI) $(GUI)
 
@@ -84,23 +110,23 @@ cli: $(CLI)
 
 gui: $(GUI)
 
-$(CLI): $(CLI_OBJ) $(CORE_OBJ)
-	$(CC) $(ARCH_FLAGS) -o $@ $^ $(LIBS)
+$(CLI): $(CLI_OBJ) $(CORE_OBJ) | $(BUILD)
+	$(CC) $(ALL_LDFLAGS) -o $@ $^ $(LIBS)
 
 ifeq ($(PLATFORM),windows)
 # Windows GUI: Win32 dialog
-$(GUI): $(GUI_OBJ) $(CORE_OBJ) $(RESO)
-	$(CC) $(ARCH_FLAGS) -mwindows -o $@ $^ $(LIBS) -lcomdlg32
+$(GUI): $(GUI_OBJ) $(CORE_OBJ) $(RESO) | $(BUILD)
+	$(CC) $(ALL_LDFLAGS) -mwindows -o $@ $^ $(LIBS) -lcomdlg32
 else
 # Linux / macOS GUI: FLTK
-$(GUI): $(GUI_OBJ) $(CORE_OBJ)
-	$(CXX) $(ARCH_FLAGS) -o $@ $^ $(FLTK_LDFLAGS) $(LIBS)
+$(GUI): $(GUI_OBJ) $(CORE_OBJ) | $(BUILD)
+	$(CXX) $(ALL_LDFLAGS) -o $@ $^ $(FLTK_LDFLAGS) $(LIBS)
 
-$(SRCDIR)/gui_fltk.o: $(SRCDIR)/gui_fltk.cxx $(HEADERS) $(ICONS_H)
-	$(CXX) $(CXXFLAGS) $(shell $(FLTK_CONFIG) --cxxflags) -c $< -o $@
+$(BUILD)/gui_fltk.o: $(SRCDIR)/gui_fltk.cxx $(HEADERS) $(ICONS_H) | $(BUILD)
+	$(CXX) $(ALL_CXXFLAGS) $(shell $(FLTK_CONFIG) --cxxflags) -c $< -o $@
 
 # Embeds res/*.ico in the program as C arrays (generated, not in git)
-$(ICONS_H): $(foreach i,$(ICONS),$(RESDIR)/$(i).ico)
+$(ICONS_H): $(foreach i,$(ICONS),$(RESDIR)/$(i).ico) | $(BUILD)
 	( echo "/* Icons from $(RESDIR)/, generated by the Makefile: do not edit. */"; \
 	  for i in $(ICONS); do \
 	    echo "static const unsigned char $$i[] = {"; \
@@ -109,28 +135,64 @@ $(ICONS_H): $(foreach i,$(ICONS),$(RESDIR)/$(i).ico)
 	  done ) > $@
 endif
 
-# Unit tests: the core with a simulated hidapi (no hardware, no hidapi library)
+# Unit tests: the core with a simulated hidapi (no hardware, no hidapi library).
+# They run in $(BUILD)/, where they write their temporary HEX file.
 test: $(TEST)
-	$(if $(filter windows,$(PLATFORM)),$(call fixpath,$(TEST)),./$(TEST))
+	cd $(call fixpath,$(BUILD)) && $(if $(filter windows,$(PLATFORM)),.\test_mrswitcher.exe,./test_mrswitcher)
 
-$(TEST): tests/test_mrswitcher.c $(SRCDIR)/mrswitcher.c $(HEADERS)
-	$(CC) $(CFLAGS) -o $@ $<
+$(TEST): tests/test_mrswitcher.c $(SRCDIR)/mrswitcher.c $(HEADERS) | $(BUILD)
+	$(CC) $(ALL_CFLAGS) $(ALL_LDFLAGS) -o $@ $<
 
-$(SRCDIR)/%.o: $(SRCDIR)/%.c $(HEADERS)
-	$(CC) $(CFLAGS) -I$(RESDIR) -c $< -o $@
+$(BUILD)/%.o: $(SRCDIR)/%.c $(HEADERS) | $(BUILD)
+	$(CC) $(ALL_CFLAGS) -I$(RESDIR) -c $< -o $@
 
-$(HIDAPI_DIR)/hid.o: $(HIDAPI_DIR)/hid.c $(HIDAPI)/hidapi/hidapi.h
+$(BUILD)/hid.o: $(HIDAPI_DIR)/hid.c $(HIDAPI)/hidapi/hidapi.h | $(BUILD)
 	$(CC) $(HIDAPI_CFLAGS) -c $< -o $@
 
-$(RESO): $(RES) $(RESDIR)/resource.h $(SRCDIR)/version.h
+$(RESO): $(RES) $(RESDIR)/resource.h $(SRCDIR)/version.h | $(BUILD)
 	windres --include-dir $(RESDIR) --include-dir $(SRCDIR) -o $@ -i $<
+
+$(BUILD):
+ifeq ($(PLATFORM),windows)
+	if not exist $(call fixpath,$(BUILD)) mkdir $(call fixpath,$(BUILD))
+else
+	mkdir -p $(BUILD)
+endif
 
 strip: all
 	strip $(CLI) $(GUI)
 
 clean:
 ifeq ($(PLATFORM),windows)
-	-$(RM) $(call fixpath,$(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(GUI) $(RESO) $(TEST)) 2>nul
+	-$(RM) $(call fixpath,$(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(GUI) $(RESO) $(TEST) $(BUILD)/mrswitcher_test.hex) 2>nul
 else
-	-$(RM) $(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) bin/mrswitcher $(ICONS_H) $(TEST)
+	-$(RM) $(CLI_OBJ) $(GUI_OBJ) $(CORE_OBJ) $(CLI) $(BUILD)/mrswitcher $(ICONS_H) $(TEST) $(BUILD)/mrswitcher_test.hex
+endif
+
+ifeq ($(PLATFORM),windows)
+install uninstall:
+	@echo Nothing to install on Windows: copy MrSwitcher.exe and mrswitcher-cli.exe from $(call fixpath,$(BUILD)) where you like.
+else
+# Programs; on Linux also the udev rule, the application menu entry and its icon.
+install: all
+	$(INSTALL) -d $(DESTDIR)$(BINDIR)
+	$(INSTALL) -m 755 $(CLI) $(GUI) $(DESTDIR)$(BINDIR)/
+ifeq ($(PLATFORM),linux)
+	$(INSTALL) -d $(DESTDIR)$(UDEVDIR) $(DESTDIR)$(DATADIR)/applications $(DESTDIR)$(DATADIR)/icons/hicolor/256x256/apps
+	$(INSTALL) -m 644 dist/linux/60-mrswitcher.rules $(DESTDIR)$(UDEVDIR)/
+	$(if $(GUI),$(INSTALL) -m 644 dist/linux/mrswitcher.desktop $(DESTDIR)$(DATADIR)/applications/)
+	$(if $(GUI),$(INSTALL) -m 644 dist/linux/mrswitcher.png $(DESTDIR)$(DATADIR)/icons/hicolor/256x256/apps/)
+	@if [ -z "$(DESTDIR)" ] && command -v udevadm >/dev/null 2>&1; then \
+	    udevadm control --reload-rules && udevadm trigger --subsystem-match=hidraw; \
+	    echo "udev rules reloaded: reconnect the adapter if it is plugged in."; \
+	fi
+endif
+
+uninstall:
+	$(RM) $(DESTDIR)$(BINDIR)/mrswitcher-cli $(DESTDIR)$(BINDIR)/mrswitcher
+ifeq ($(PLATFORM),linux)
+	$(RM) $(DESTDIR)$(UDEVDIR)/60-mrswitcher.rules \
+	      $(DESTDIR)$(DATADIR)/applications/mrswitcher.desktop \
+	      $(DESTDIR)$(DATADIR)/icons/hicolor/256x256/apps/mrswitcher.png
+endif
 endif

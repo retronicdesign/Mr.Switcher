@@ -1,0 +1,60 @@
+# Builds every program and runs the unit tests on Windows, Linux and macOS,
+# on every push and pull request.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+      - name: Build
+        run: mingw32-make all
+      - name: Test
+        run: mingw32-make test
+
+  linux:
+    runs-on: ubuntu-latest
+    # FLTK 1.4 is packaged from Ubuntu 25.04 on
+    container: ubuntu:26.04
+    steps:
+      - name: Install build tools and libraries
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential libudev-dev libfltk1.4-dev ca-certificates git
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make all
+      - name: Test
+        run: make test
+      - name: Install (into a staging folder)
+        run: |
+          make install DESTDIR="$PWD/stage"
+          find stage -type f | sort
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FLTK
+        run: brew install fltk
+      - name: Build
+        run: make all
+      - name: Test
+        run: make test

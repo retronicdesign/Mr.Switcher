@@ -1,13 +1,13 @@
 #!/bin/sh
-# Usage: ./bin/make.sh [--release]
+# Usage: ./scripts/make.sh [--release]
 #
-# Without option: builds bin/mrswitcher (GUI, needs FLTK 1.4) and
-# bin/mrswitcher-cli on Linux and macOS.
+# Without option: builds build/linux/ (or build/macos/) mrswitcher (GUI,
+# needs FLTK 1.4) and mrswitcher-cli.
 #
-# --release: builds a distributable package of this system in bin/release/,
+# --release: builds a distributable package of this system in build/release/,
 # from a clean copy of the sources (the working folder is not touched):
-#   Linux: mrswitcher-VERSION-linux-ARCH.tar.gz
-#          (FLTK linked statically, udev rule, README, licence)
+#   Linux: mrswitcher-VERSION-linux-ARCH.tar.gz (FLTK linked statically,
+#          udev rule, application menu entry and icon, README, licence)
 #   macOS: mrswitcher-VERSION-macos-ARCH.zip ("universal" for arm64 + x86_64)
 #          (MrSwitcher.app, mrswitcher-cli, README, licence)
 # Set FLTK_CONFIG to use a specific FLTK, and ARCH_FLAGS for extra compiler
@@ -29,10 +29,10 @@ fi
 if [ "$1" != "--release" ]; then
     make clean
     make
-    for f in bin/mrswitcher bin/mrswitcher-cli; do
+    for f in build/$os/mrswitcher build/$os/mrswitcher-cli; do
         [ -x "$f" ] && echo "Built $root/$f"
     done
-    if [ ! -x bin/mrswitcher ]; then
+    if [ ! -x build/$os/mrswitcher ]; then
         echo "Graphical tool not built: FLTK 1.4 (fltk-config) was not found. Install it with:" >&2
         echo "  $hint" >&2
     fi
@@ -52,10 +52,10 @@ fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 src="$work/src"
-mkdir -p "$src" "$root/bin/release"
+mkdir -p "$src" "$root/build/release"
 
 # Clean copy of the sources: tracked and new files, without ignored ones.
-git ls-files -co --exclude-standard | grep -v '^bin/release/' \
+git ls-files -co --exclude-standard | grep -v '^build/' \
     | tar -cf - -T - | (cd "$src" && tar -xf -)
 
 cd "$src"
@@ -66,21 +66,23 @@ if [ "$os" = linux ]; then
     name="mrswitcher-$version-linux-$(uname -m)"
     pkg="$work/pkg/$name"
     mkdir -p "$pkg"
-    cp bin/mrswitcher bin/mrswitcher-cli dist/linux/60-mrswitcher.rules LICENSE.txt README.md "$pkg/"
+    cp build/$os/mrswitcher build/$os/mrswitcher-cli LICENSE.txt README.md \
+       dist/linux/60-mrswitcher.rules dist/linux/mrswitcher.desktop dist/linux/mrswitcher.png "$pkg/"
     chmod 755 "$pkg" "$pkg/mrswitcher" "$pkg/mrswitcher-cli"
-    chmod 644 "$pkg/60-mrswitcher.rules" "$pkg/LICENSE.txt" "$pkg/README.md"
-    out="$root/bin/release/$name.tar.gz"
+    chmod 644 "$pkg/60-mrswitcher.rules" "$pkg/mrswitcher.desktop" "$pkg/mrswitcher.png" \
+              "$pkg/LICENSE.txt" "$pkg/README.md"
+    out="$root/build/release/$name.tar.gz"
     rm -f "$out"
     tar --owner=0 --group=0 -czf "$out" -C "$work/pkg" "$name"
 else
     # Re-sign after strip: arm64 programs must carry a valid (ad hoc) signature.
-    codesign --force -s - bin/mrswitcher bin/mrswitcher-cli
-    archs=$(lipo -archs bin/mrswitcher-cli)
+    codesign --force -s - build/$os/mrswitcher build/$os/mrswitcher-cli
+    archs=$(lipo -archs build/$os/mrswitcher-cli)
     case "$archs" in
         *arm64*x86_64*|*x86_64*arm64*) arch=universal ;;
         *) arch=$archs ;;
     esac
-    if otool -L bin/mrswitcher bin/mrswitcher-cli | grep -q -e /opt/homebrew -e /usr/local; then
+    if otool -L build/$os/mrswitcher build/$os/mrswitcher-cli | grep -q -e /opt/homebrew -e /usr/local; then
         echo "Warning: the programs use Homebrew libraries and will not run on Macs without them." >&2
         echo "         Build FLTK with its bundled image libraries, as .github/workflows/macos.yml does." >&2
     fi
@@ -88,7 +90,7 @@ else
     pkg="$work/pkg/$name"
     app="$pkg/MrSwitcher.app/Contents"
     mkdir -p "$app/MacOS" "$app/Resources"
-    cp bin/mrswitcher "$app/MacOS/mrswitcher"
+    cp build/$os/mrswitcher "$app/MacOS/mrswitcher"
     icon=
     if sips -s format icns res/mainicon.ico --out "$app/Resources/MrSwitcher.icns" >/dev/null 2>&1; then
         icon="<key>CFBundleIconFile</key><string>MrSwitcher</string>"
@@ -114,9 +116,9 @@ else
 </plist>
 EOF
     codesign --force -s - "$pkg/MrSwitcher.app"
-    cp bin/mrswitcher-cli LICENSE.txt README.md "$pkg/"
+    cp build/$os/mrswitcher-cli LICENSE.txt README.md "$pkg/"
     chmod 644 "$pkg/LICENSE.txt" "$pkg/README.md"
-    out="$root/bin/release/$name.zip"
+    out="$root/build/release/$name.zip"
     rm -f "$out"
     (cd "$work/pkg" && ditto -c -k --keepParent "$name" "$out")
 fi

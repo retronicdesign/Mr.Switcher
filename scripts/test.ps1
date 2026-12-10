@@ -18,9 +18,9 @@
     WSL distribution used for Linux. Default: Ubuntu.
 
 .EXAMPLE
-    .\bin\test.ps1
+    .\scripts\test.ps1
 .EXAMPLE
-    .\bin\test.ps1 -Windows
+    .\scripts\test.ps1 -Windows
 #>
 param(
     [switch]$Windows,

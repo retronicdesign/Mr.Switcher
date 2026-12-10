@@ -17,7 +17,7 @@
        fails, the release is published without it and the script shows how
        to add it afterwards.
 
-    Start the next version afterwards with: .\bin\version.ps1 -Bump patch
+    Start the next version afterwards with: .\scripts\version.ps1 -Bump patch
 
 .PARAMETER DryRun
     Does the checks, dating and builds, shows the release notes, then puts
@@ -26,9 +26,9 @@
     WSL distribution used for Linux. Default: Ubuntu.
 
 .EXAMPLE
-    .\bin\deploy.ps1 -DryRun
+    .\scripts\deploy.ps1 -DryRun
 .EXAMPLE
-    .\bin\deploy.ps1
+    .\scripts\deploy.ps1
 #>
 param(
     [switch]$DryRun,
@@ -36,7 +36,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root    = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$release = Join-Path $root 'bin\release'
+$release = Join-Path $root 'build\release'
 $utf8    = New-Object System.Text.UTF8Encoding($false)
 Set-Location $root
 
@@ -86,7 +86,7 @@ if (-not (Test-Tool git rev-parse --verify --quiet '@{u}')) {
 if (Test-Tool git rev-parse --verify --quiet "refs/tags/$tag") { $problems += "Tag $tag already exists locally." }
 if (Get-Output git ls-remote --tags origin "refs/tags/$tag") { $problems += "Tag $tag already exists on GitHub." }
 if (Test-Tool gh release view $tag) { $problems += "Release $tag already exists on GitHub." }
-if ($info -notmatch '\(unreleased\)') { $problems += "src/version.h already has a release date: start a new version with .\bin\version.ps1 -Bump patch" }
+if ($info -notmatch '\(unreleased\)') { $problems += "src/version.h already has a release date: start a new version with .\scripts\version.ps1 -Bump patch" }
 
 $changelog = [IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md'), $utf8)
 $section = [regex]::Match($changelog, "(?ms)^## \[$([regex]::Escape($version))\] - Unreleased\r?\n(.*?)(?=^## \[|^\[\d)")
@@ -174,8 +174,8 @@ Write-Host "Published Mr.Switcher $tag`: $url" -ForegroundColor Green
 if ($macError) {
     Write-Warning "Published without the macOS package: $macError"
     Write-Warning 'Fix the macOS build, then add it with:'
-    Write-Warning "  .\bin\make.ps1 -MacOS -MacRef $tag"
-    Write-Warning "  gh release upload $tag bin\release\mrswitcher-$version-macos-universal.zip"
+    Write-Warning "  .\scripts\make.ps1 -MacOS -MacRef $tag"
+    Write-Warning "  gh release upload $tag build\release\mrswitcher-$version-macos-universal.zip"
 }
-Write-Host 'Start the next version with: .\bin\version.ps1 -Bump patch'
+Write-Host 'Start the next version with: .\scripts\version.ps1 -Bump patch'
 if ($macError) { exit 1 }

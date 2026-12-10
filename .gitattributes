@@ -1,2 +1,14 @@
-# Shell scripts must keep LF line endings, even when checked out on Windows
-*.sh text eol=lf
+# Line endings: text files are stored with LF in git and checked out with
+# the platform's line endings, whatever each person's git settings are.
+* text=auto
+
+# Scripts that must keep their native line endings everywhere
+*.sh        text eol=lf
+*.ps1       text eol=crlf
+
+# Binary files: never converted
+*.ico       binary
+*.png       binary
+*.exe       binary
+*.zip       binary
+*.gz        binary
