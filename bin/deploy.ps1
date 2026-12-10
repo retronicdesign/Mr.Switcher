@@ -11,9 +11,11 @@
     3. Builds and tests Windows and Linux (make.ps1). On failure, the dated
        files are restored and nothing is published.
     4. Commits "Release vX.Y.Z", tags vX.Y.Z and pushes both.
-    5. Creates a draft GitHub release with the Windows and Linux packages,
-       builds macOS on GitHub Actions from the tag and adds it, then publishes
-       the release as the latest one. The notes come from CHANGELOG.md.
+    5. Builds macOS on GitHub Actions from the tag, then publishes the GitHub
+       release "Mr.Switcher vX.Y.Z" as the latest one, with the Windows, Linux
+       and macOS packages and the notes from CHANGELOG.md. If the macOS build
+       fails, the release is published without it and the script shows how
+       to add it afterwards.
 
     Start the next version afterwards with: .\bin\version.ps1 -Bump patch
 
@@ -155,23 +157,25 @@ try {
 }
 
 # ---------------------------------------------------------- GitHub release
-$assets = @(Get-ChildItem $release -File -Filter "mrswitcher-$version-*" | ForEach-Object FullName)
-Invoke-Tool gh release create $tag @assets --draft --verify-tag --title "Mr.Switcher $version" --notes-file $notesFile
+$macError = $null
 try {
     & (Join-Path $PSScriptRoot 'make.ps1') -MacOS -MacRef $tag
-    $mac = Join-Path $release "mrswitcher-$version-macos-universal.zip"
-    if (-not (Test-Path $mac)) { throw "$mac was not produced." }
-    Invoke-Tool gh release upload $tag $mac --clobber
+    if (-not (Test-Path (Join-Path $release "mrswitcher-$version-macos-universal.zip"))) {
+        throw "mrswitcher-$version-macos-universal.zip was not produced."
+    }
 } catch {
-    Write-Warning "macOS package failed: $($_.Exception.Message)"
-    Write-Warning "Release $tag stays a draft on GitHub. Fix the macOS build, then run:"
-    Write-Warning "  .\bin\make.ps1 -MacOS -MacRef $tag"
-    Write-Warning "  gh release upload $tag bin\release\mrswitcher-$version-macos-universal.zip"
-    Write-Warning "  gh release edit $tag --draft=false --latest"
-    exit 1
+    $macError = $_.Exception.Message
 }
-Invoke-Tool gh release edit $tag --draft=false --latest
+$assets = @(Get-ChildItem $release -File -Filter "mrswitcher-$version-*" | ForEach-Object FullName)
+Invoke-Tool gh release create $tag @assets --verify-tag --latest --title "Mr.Switcher $tag" --notes-file $notesFile
 $url = Get-Output gh release view $tag --json url -q .url
 Write-Host ''
-Write-Host "Published Mr.Switcher $version`: $url" -ForegroundColor Green
+Write-Host "Published Mr.Switcher $tag`: $url" -ForegroundColor Green
+if ($macError) {
+    Write-Warning "Published without the macOS package: $macError"
+    Write-Warning 'Fix the macOS build, then add it with:'
+    Write-Warning "  .\bin\make.ps1 -MacOS -MacRef $tag"
+    Write-Warning "  gh release upload $tag bin\release\mrswitcher-$version-macos-universal.zip"
+}
 Write-Host 'Start the next version with: .\bin\version.ps1 -Bump patch'
+if ($macError) { exit 1 }
