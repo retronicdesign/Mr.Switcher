@@ -58,7 +58,7 @@ The version, release date and copyright are in `src/version.h`; every program an
 
 ### Tests
 
-Run the unit tests with `mingw32-make test` (Windows) or `make test` (Linux, macOS). They check the core (`src/mrswitcher.c`): the Intel HEX parser, device detection, and the whole switch and flash sequence, including its error cases. A simulated adapter and HIDBoot bootloader replace the USB library, so no adapter is needed.
+Run the unit tests with `.\bin\test.ps1` (Windows and Linux through WSL; `-Windows` or `-Linux` for one of them), `mingw32-make test` (Windows) or `make test` (Linux, macOS). Every package build also runs them, including the macOS build on GitHub Actions. They check the core (`src/mrswitcher.c`): the Intel HEX parser, device detection, and the whole switch and flash sequence, including its error cases. A simulated adapter and HIDBoot bootloader replace the USB library, so no adapter is needed.
 
 ## License
 
@@ -81,7 +81,7 @@ SPDX-License-Identifier: `GPL-3.0-only`
 - [C](https://en.wikipedia.org/wiki/C_(programming_language)): core, command line tool and Windows GUI
 - [C++](https://en.wikipedia.org/wiki/C%2B%2B): Linux / macOS GUI
 - [Makefile](https://en.wikipedia.org/wiki/Make_(software)) with [GNU Make](https://www.gnu.org/software/make/) (`mingw32-make` on Windows)
-- [PowerShell](https://learn.microsoft.com/powershell/): build, version and release scripts (`bin/make.ps1`, `bin/version.ps1`, `bin/deploy.ps1`)
+- [PowerShell](https://learn.microsoft.com/powershell/): build, version and release scripts (`bin/make.ps1`, `bin/test.ps1`, `bin/version.ps1`, `bin/deploy.ps1`)
 - [POSIX shell](https://en.wikipedia.org/wiki/Unix_shell): Linux / macOS build script (`bin/make.sh`)
 - [Git](https://git-scm.com/): version control
 - [GitHub Actions](https://docs.github.com/actions) and [GitHub CLI](https://cli.github.com/): macOS build and releases
