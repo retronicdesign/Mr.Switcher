@@ -4,7 +4,19 @@ All notable changes to Mr.Switcher are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - Unreleased
+## [1.1.1] - Unreleased
+
+### Fixed
+
+- **Adapters misbehaved after a switch on Windows** (regression in 1.1.0).
+  After flashing, the list could stay empty, and the adapter could stay in
+  HIDBoot and refuse to be reprogrammed. 1.1.0 sent the final "leave the
+  boot loader" request through hidapi, which pads it to 132 bytes on Windows;
+  1.0 sent it with `HidD_SetFeature` at its exact length of 7 bytes. 1.1.1
+  sends it exactly as 1.0 did again, so the adapter restarts with its new
+  function, ready to play. Linux and macOS already sent the exact length.
+
+## [1.1.0] - 2026-12-09
 
 Mr.Switcher now builds on Windows, Linux and macOS, and has a command line tool.
 On Windows, the graphical tool looks and works as before.
@@ -119,5 +131,6 @@ First release by Retronic Design. The sources were published on GitHub on 2022-1
 - 2022-12-21: sources uploaded to GitHub ("Add files via upload") and README created.
 - 2022-12-22: README updated with the download link for `MrSwitcher.exe`.
 
-[1.1.0]: https://github.com/retronicdesign/Mr.Switcher/compare/ebb3c53...HEAD
+[1.1.1]: https://github.com/retronicdesign/Mr.Switcher/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/retronicdesign/Mr.Switcher/compare/ebb3c53...v1.1.0
 [1.0]: https://github.com/retronicdesign/Mr.Switcher/releases/tag/v1.0

@@ -19,6 +19,9 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+/* Use the simulated hidapi below on every platform, including Windows. */
+#define MSW_FAKE_HID
+
 /* Wait at most 3 x 100 ms for HIDBoot instead of 5 s. */
 #define BOOT_WAIT_TRIES 3
 

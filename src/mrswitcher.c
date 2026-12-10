@@ -324,7 +324,7 @@ static int parse_intel_hex(const char *hexfile, unsigned char *buffer,
 /* Switching                                                                 */
 
 /* Opens the HIDBoot device, or returns NULL if it is not (yet) present. */
-static hid_device *open_bootloader(void)
+static hid_device *open_bootloader(char *path, size_t pathlen)
 {
     struct hid_device_info *list, *d;
     hid_device             *h = NULL;
@@ -336,6 +336,10 @@ static hid_device *open_bootloader(void)
         wide_to_utf8(d->product_string, product, sizeof(product));
         if(classify(d->vendor_id, d->product_id, vendor, product) == MSW_KIND_BOOTLOADER)
             h = hid_open_path(d->path);
+        if(h != NULL && path != NULL){
+            strncpy(path, d->path, pathlen - 1);
+            path[pathlen - 1] = '\0';
+        }
     }
     hid_free_enumeration(list);
     return h;
@@ -369,7 +373,7 @@ static int request_bootloader(const msw_device *dev, const msw_callbacks *cb,
 
     for(i = 0; i < BOOT_WAIT_TRIES; i++){
         msw_sleep_ms(100);
-        h = open_bootloader();
+        h = open_bootloader(NULL, 0);
         if(h != NULL){
             hid_close(h);
             return MSW_OK;
@@ -401,6 +405,33 @@ static void set_le(unsigned char *p, unsigned int value, int num_bytes)
     }
 }
 
+#if defined(_WIN32) && !defined(MSW_FAKE_HID)
+typedef BOOLEAN (__stdcall *set_feature_fn)(HANDLE, PVOID, ULONG);
+
+/* Sends a feature report with exactly len bytes through HidD_SetFeature,
+ * as Mr.Switcher 1.0 did. hidapi pads short reports to the device's longest
+ * feature report (132 bytes for HIDBoot); the adapters do not react to the
+ * padded "leave the boot loader" request the way they did with 1.0. */
+static void send_feature_exact(const char *path, unsigned char *buf, int len)
+{
+    HMODULE         lib = LoadLibraryA("hid.dll");
+    set_feature_fn  set_feature;
+    HANDLE          dev;
+
+    if(lib == NULL)
+        return;
+    set_feature = (set_feature_fn)(void (*)(void))GetProcAddress(lib, "HidD_SetFeature");
+    dev = CreateFileA(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                      NULL, OPEN_EXISTING, 0, NULL);
+    if(dev != INVALID_HANDLE_VALUE){
+        if(set_feature != NULL)
+            set_feature(dev, buf, (ULONG)len);
+        CloseHandle(dev);
+    }
+    FreeLibrary(lib);
+}
+#endif
+
 /* Uploads image[start..end) to HIDBoot and restarts the device
  * (derived from bootloadHID). */
 static int upload(const unsigned char *image, int start, int end,
@@ -408,10 +439,10 @@ static int upload(const unsigned char *image, int start, int end,
 {
     unsigned char   buf[DATA_LEN];
     hid_device     *h;
-    char            herr[256];
+    char            herr[256], path[512];
     int             len, mask, page_size, device_size, total, rc = MSW_OK;
 
-    h = open_bootloader();
+    h = open_bootloader(path, sizeof(path));
     if(h == NULL){
         set_err(err, errlen, "HIDboot device not found.");
         return MSW_ERR_NOTFOUND;
@@ -464,11 +495,15 @@ static int upload(const unsigned char *image, int start, int end,
         report_progress(cb, total - (end - start), total);
     }
 
-    /* Leave the boot loader. The device may restart before answering,
-     * so errors are ignored here. */
-    memset(buf, 0, INFO_LEN);
+    /* Leave the boot loader, exactly as 1.0 did: report 1 with its 7 bytes
+     * (the other 6 bytes are left over from the last data block). The device
+     * may restart before answering, so errors are ignored here. */
     buf[0] = REPORT_INFO;
+#if defined(_WIN32) && !defined(MSW_FAKE_HID)
+    send_feature_exact(path, buf, INFO_LEN);
+#else
     hid_send_feature_report(h, buf, INFO_LEN);
+#endif
 
 done:
     hid_close(h);
