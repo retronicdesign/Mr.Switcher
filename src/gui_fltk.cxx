@@ -183,7 +183,7 @@ static void DoHelp(Fl_Widget *, void *)
     icon->box(FL_NO_BOX);
     icon->image(image);
     fl_message_title("About Mr.Switcher");
-    fl_message("(C) 2021-2026 Retronic Design\nVersion " MSW_VERSION "\n\n"
+    fl_message(MSW_COPYRIGHT "\nVersion " MSW_VERSION " (" MSW_RELEASE_DATE ")\n\n"
                "This program comes with ABSOLUTELY NO WARRANTY.\n"
                "It is free software, licensed under the GNU GPL v3.\n\n"
                "Note:\n"

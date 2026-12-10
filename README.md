@@ -2,7 +2,7 @@
 
 This repository contains sources of the Mr.Switcher utility to flash USB Joystick Adapters from Retronic Design. This code is provided under the GNU General Public License version 3 (GPL-3.0-only, see [LICENSE.txt](LICENSE.txt)) and does not offer any warranty whatsoever. This is for development and testing purposes.
 
-Please download [Mr.Switcher.exe](https://github.com/retronicdesign/Mr.Switcher/releases/download/v1.0/MrSwitcher.exe) to flash your adapters.
+Download the [latest release](https://github.com/retronicdesign/Mr.Switcher/releases/latest) for Windows, Linux or macOS to flash your adapters.
 
 ## Programs
 
@@ -38,6 +38,24 @@ Programs are built in `bin/`.
   `sudo cp dist/linux/60-mrswitcher.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger`, then reconnect the adapter.
 - **macOS**: `xcode-select --install` and `brew install fltk`, then run `./bin/make.sh` or `make`.
 
+### Release packages
+
+`.\bin\make.ps1` (Windows) builds every program and the release packages in `bin/release/`:
+
+- **Windows**: `mrswitcher-VERSION-windows-x64.zip`, built with MinGW-w64, after the unit tests.
+- **Linux**: `mrswitcher-VERSION-linux-x86_64.tar.gz`, built in [WSL](https://learn.microsoft.com/windows/wsl/) (Ubuntu) with `./bin/make.sh --release`, FLTK linked statically.
+- **macOS**: `mrswitcher-VERSION-macos-universal.zip` (`MrSwitcher.app` and `mrswitcher-cli`, for Apple silicon and Intel), built on GitHub Actions (`.github/workflows/macos.yml`) from the branch as pushed to GitHub, because a Mac build needs macOS.
+
+`.\bin\make.ps1 -Windows` (or `-Linux`, `-MacOS`) builds only those. On Linux or macOS, `./bin/make.sh --release` builds the package of that system.
+
+### Versions and releases
+
+The version, release date and copyright are in `src/version.h`; every program and the Windows version information use them. Changes are described in [CHANGELOG.md](CHANGELOG.md), under `## [X.Y.Z] - Unreleased` until they are published.
+
+- `.\bin\version.ps1` shows the version; `.\bin\version.ps1 -Bump patch` (or `minor`, `major`, or `-Set X.Y.Z`) starts a new one in `src/version.h` and `CHANGELOG.md`.
+- `.\bin\deploy.ps1 -DryRun` checks, dates and builds the release without publishing anything.
+- `.\bin\deploy.ps1` publishes it: dates it today in `src/version.h` and `CHANGELOG.md` (and updates the copyright year), builds and tests every package, commits and tags `vX.Y.Z`, pushes, and creates the GitHub release with the packages and the CHANGELOG notes. It needs the [GitHub CLI](https://cli.github.com/) (`gh auth login`).
+
 ### Tests
 
 Run the unit tests with `mingw32-make test` (Windows) or `make test` (Linux, macOS). They check the core (`src/mrswitcher.c`): the Intel HEX parser, device detection, and the whole switch and flash sequence, including its error cases. A simulated adapter and HIDBoot bootloader replace the USB library, so no adapter is needed.
@@ -63,9 +81,10 @@ SPDX-License-Identifier: `GPL-3.0-only`
 - [C](https://en.wikipedia.org/wiki/C_(programming_language)): core, command line tool and Windows GUI
 - [C++](https://en.wikipedia.org/wiki/C%2B%2B): Linux / macOS GUI
 - [Makefile](https://en.wikipedia.org/wiki/Make_(software)) with [GNU Make](https://www.gnu.org/software/make/) (`mingw32-make` on Windows)
-- [PowerShell](https://learn.microsoft.com/powershell/): Windows build script (`bin/make.ps1`)
+- [PowerShell](https://learn.microsoft.com/powershell/): build, version and release scripts (`bin/make.ps1`, `bin/version.ps1`, `bin/deploy.ps1`)
 - [POSIX shell](https://en.wikipedia.org/wiki/Unix_shell): Linux / macOS build script (`bin/make.sh`)
 - [Git](https://git-scm.com/): version control
+- [GitHub Actions](https://docs.github.com/actions) and [GitHub CLI](https://cli.github.com/): macOS build and releases
 
 ### Build prerequisites
 

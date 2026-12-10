@@ -6,6 +6,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [1.1.1] - Unreleased
 
+### Added
+
+- **macOS package**: `MrSwitcher.app` and `mrswitcher-cli` in one universal download for Apple silicon and Intel Macs (macOS 11 or later), built on GitHub Actions (`.github/workflows/macos.yml`) with FLTK linked statically.
+- **Release scripts**:
+  - `bin/make.ps1` builds and tests every program and the Windows, Linux (through WSL) and macOS (through GitHub Actions) packages in `bin/release/`;
+  - `bin/version.ps1` shows the version or starts a new one (`-Bump patch|minor|major`, `-Set X.Y.Z`);
+  - `bin/deploy.ps1` dates the release, builds everything, commits, tags, pushes and publishes the GitHub release with the CHANGELOG notes (`-DryRun` to try it without publishing);
+  - `bin/make.sh --release` builds the package of the Linux or macOS system it runs on.
+- **Release date in the About boxes and `mrswitcher-cli version`**, as in 1.0 ("Version 1.1.1 (YYYY-MM-DD)"), or "unreleased" for development builds.
+
+### Changed
+
+- **One place for the version**: `src/version.h` holds the version, release date and copyright, used by every program and by the Windows version information (previously repeated in `src/mrswitcher.h` and `res/MrSwitcher.rc`).
+- The README links to the latest release instead of the 1.0 download.
+
 ### Fixed
 
 - **Adapters misbehaved after a switch on Windows** (regression in 1.1.0).

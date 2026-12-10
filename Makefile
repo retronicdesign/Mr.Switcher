@@ -54,9 +54,13 @@ LIBS=		-ludev
 endif
 endif
 
-CFLAGS=		-O2 -Wall -Wextra -I$(SRCDIR) -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR)
-HIDAPI_CFLAGS=	-O2 -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR)
-CXXFLAGS=	-O2 -Wall -Wextra -I$(SRCDIR)
+# ARCH_FLAGS: extra compile and link flags, e.g. a macOS universal build:
+#   make ARCH_FLAGS="-arch arm64 -arch x86_64 -mmacosx-version-min=11.0"
+ARCH_FLAGS?=
+CFLAGS=		-O2 -Wall -Wextra -I$(SRCDIR) -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR) $(ARCH_FLAGS)
+HIDAPI_CFLAGS=	-O2 -I$(HIDAPI)/hidapi -I$(HIDAPI_DIR) $(ARCH_FLAGS)
+CXXFLAGS=	-O2 -Wall -Wextra -I$(SRCDIR) $(ARCH_FLAGS)
+HEADERS=	$(SRCDIR)/mrswitcher.h $(SRCDIR)/version.h
 
 CORE_OBJ=	$(SRCDIR)/mrswitcher.o $(HIDAPI_DIR)/hid.o
 CLI=		bin/mrswitcher-cli$(EXE)
@@ -81,18 +85,18 @@ cli: $(CLI)
 gui: $(GUI)
 
 $(CLI): $(CLI_OBJ) $(CORE_OBJ)
-	$(CC) -o $@ $^ $(LIBS)
+	$(CC) $(ARCH_FLAGS) -o $@ $^ $(LIBS)
 
 ifeq ($(PLATFORM),windows)
 # Windows GUI: Win32 dialog
 $(GUI): $(GUI_OBJ) $(CORE_OBJ) $(RESO)
-	$(CC) -mwindows -o $@ $^ $(LIBS) -lcomdlg32
+	$(CC) $(ARCH_FLAGS) -mwindows -o $@ $^ $(LIBS) -lcomdlg32
 else
 # Linux / macOS GUI: FLTK
 $(GUI): $(GUI_OBJ) $(CORE_OBJ)
-	$(CXX) -o $@ $^ $(FLTK_LDFLAGS) $(LIBS)
+	$(CXX) $(ARCH_FLAGS) -o $@ $^ $(FLTK_LDFLAGS) $(LIBS)
 
-$(SRCDIR)/gui_fltk.o: $(SRCDIR)/gui_fltk.cxx $(SRCDIR)/mrswitcher.h $(ICONS_H)
+$(SRCDIR)/gui_fltk.o: $(SRCDIR)/gui_fltk.cxx $(HEADERS) $(ICONS_H)
 	$(CXX) $(CXXFLAGS) $(shell $(FLTK_CONFIG) --cxxflags) -c $< -o $@
 
 # Embeds res/*.ico in the program as C arrays (generated, not in git)
@@ -109,17 +113,17 @@ endif
 test: $(TEST)
 	$(if $(filter windows,$(PLATFORM)),$(call fixpath,$(TEST)),./$(TEST))
 
-$(TEST): tests/test_mrswitcher.c $(SRCDIR)/mrswitcher.c $(SRCDIR)/mrswitcher.h
+$(TEST): tests/test_mrswitcher.c $(SRCDIR)/mrswitcher.c $(HEADERS)
 	$(CC) $(CFLAGS) -o $@ $<
 
-$(SRCDIR)/%.o: $(SRCDIR)/%.c $(SRCDIR)/mrswitcher.h
+$(SRCDIR)/%.o: $(SRCDIR)/%.c $(HEADERS)
 	$(CC) $(CFLAGS) -I$(RESDIR) -c $< -o $@
 
 $(HIDAPI_DIR)/hid.o: $(HIDAPI_DIR)/hid.c $(HIDAPI)/hidapi/hidapi.h
 	$(CC) $(HIDAPI_CFLAGS) -c $< -o $@
 
-$(RESO): $(RES) $(RESDIR)/resource.h
-	windres --include-dir $(RESDIR) -o $@ -i $<
+$(RESO): $(RES) $(RESDIR)/resource.h $(SRCDIR)/version.h
+	windres --include-dir $(RESDIR) --include-dir $(SRCDIR) -o $@ -i $<
 
 strip: all
 	strip $(CLI) $(GUI)

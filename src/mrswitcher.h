@@ -27,7 +27,7 @@
 extern "C" {
 #endif
 
-#define MSW_VERSION         "1.1.1"
+#include "version.h"   /* MSW_VERSION, MSW_RELEASE_DATE, MSW_COPYRIGHT */
 
 #define MSW_OK              0
 #define MSW_ERR_USB         1   /* HID library or communication error */

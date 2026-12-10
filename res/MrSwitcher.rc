@@ -10,6 +10,7 @@
 #include <commctrl.h>
 #include <richedit.h>
 #include "resource.h"
+#include "version.h"
 
 
 
@@ -64,8 +65,8 @@ IDI_MAINICON       ICON           "mainicon.ico"
 //
 LANGUAGE LANG_NEUTRAL, SUBLANG_NEUTRAL
 1 VERSIONINFO
-FILEVERSION     1,1,1,0
-PRODUCTVERSION  1,1,1,0
+FILEVERSION     MSW_VERSION_MAJOR,MSW_VERSION_MINOR,MSW_VERSION_PATCH,0
+PRODUCTVERSION  MSW_VERSION_MAJOR,MSW_VERSION_MINOR,MSW_VERSION_PATCH,0
 FILEOS          VOS_NT_WINDOWS32
 FILETYPE        VFT_APP
 {
@@ -75,12 +76,12 @@ FILETYPE        VFT_APP
         {
             VALUE "CompanyName",      "Retronic Design"
             VALUE "FileDescription",  "Mr.Switcher - USB Joystick Adapter flasher"
-            VALUE "FileVersion",      "1.1.1.0"
+            VALUE "FileVersion",      MSW_VERSION
             VALUE "InternalName",     "MrSwitcher"
-            VALUE "LegalCopyright",   "Copyright (C) 2021-2026 Retronic Design. Licensed under the GNU GPL v3."
+            VALUE "LegalCopyright",   MSW_COPYRIGHT ". Licensed under the GNU GPL v3."
             VALUE "OriginalFilename", "MrSwitcher.exe"
             VALUE "ProductName",      "Mr.Switcher"
-            VALUE "ProductVersion",   "1.1.1.0"
+            VALUE "ProductVersion",   MSW_VERSION
         }
     }
     BLOCK "VarFileInfo"

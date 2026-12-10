@@ -1,0 +1,50 @@
+# Builds the macOS package (universal: Apple silicon and Intel).
+# Started by bin/make.ps1 and bin/deploy.ps1 (gh workflow run macos.yml),
+# or by hand from the Actions tab. The package is kept as the "macos" artifact.
+name: macOS package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    env:
+      FLTK_VERSION: "1.4.4"
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build FLTK (static, universal, bundled image libraries)
+        run: |
+          curl -fsSL -o fltk.tar.bz2 "https://github.com/fltk/fltk/releases/download/release-$FLTK_VERSION/fltk-$FLTK_VERSION-source.tar.bz2"
+          tar -xjf fltk.tar.bz2
+          cmake -S "fltk-$FLTK_VERSION" -B fltk-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/fltk" \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DFLTK_BUILD_SHARED_LIBS=OFF \
+            -DFLTK_BUILD_TEST=OFF \
+            -DFLTK_BUILD_EXAMPLES=OFF \
+            -DFLTK_BUILD_FLUID=OFF \
+            -DFLTK_BUILD_FLTK_OPTIONS=OFF \
+            -DFLTK_USE_SYSTEM_LIBJPEG=OFF \
+            -DFLTK_USE_SYSTEM_LIBPNG=OFF \
+            -DFLTK_USE_SYSTEM_ZLIB=OFF
+          cmake --build fltk-build --parallel
+          cmake --install fltk-build
+
+      - name: Build and package Mr.Switcher
+        run: ./bin/make.sh --release
+        env:
+          FLTK_CONFIG: ${{ runner.temp }}/fltk/bin/fltk-config
+          ARCH_FLAGS: -arch arm64 -arch x86_64 -mmacosx-version-min=11.0
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: bin/release/*.zip
+          if-no-files-found: error
