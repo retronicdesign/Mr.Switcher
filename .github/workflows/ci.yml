@@ -54,7 +54,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install FLTK
         run: brew install fltk
+      # Homebrew's fltk-config can name a library folder of an older libpng:
+      # its general library folder is searched too.
       - name: Build
-        run: make all
+        run: make all LDFLAGS="-L$(brew --prefix)/lib"
       - name: Test
         run: make test
