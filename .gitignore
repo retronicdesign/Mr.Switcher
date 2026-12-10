@@ -1,6 +1,7 @@
 # Build outputs: programs, object files, tests and release packages
 bin/
 build/
+tmp/
 *.exe
 *.o
 

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/retronicdesign/Mr.Switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/retronicdesign/Mr.Switcher/actions/workflows/ci.yml)
 
-Mr.Switcher flashes Retronic Design USB joystick adapters with a new function (a different console controller, joystick or mouse) from Intel HEX firmware files. It runs on Windows, Linux and macOS, with a graphical tool and a command line tool.
+Mr.Switcher is the companion tool of the [Retronic Design](https://www.retronicdesign.com/) **DB9-to-USB Controller Adaptor**. The adaptor lets you use quality vintage controllers (joysticks, joypads and mice from classic computers and consoles) with recent USB HID compatible computers and consoles. Mr.Switcher flashes the adaptor with a new function, matching the controller you want to use, from Intel HEX firmware files. It runs on Windows, Linux and macOS, with a graphical tool and a command line tool.
 
 This code is provided under the GNU General Public License version 3 (GPL-3.0-only, see [LICENSE.txt](LICENSE.txt)) and does not offer any warranty whatsoever. This is for development and testing purposes.
 
@@ -12,7 +12,7 @@ This code is provided under the GNU General Public License version 3 (GPL-3.0-on
 - [Building from source](#building-from-source)
 - [Development](#development)
 - [Technologies](#technologies)
-- [License](#license)
+- [Licence](#licence)
 - [Acknowledgements](#acknowledgements)
 
 ## Download
@@ -58,7 +58,7 @@ The firmware files (`.hex`) for every supported function are in the [`firmwares/
 ```
 mrswitcher-cli list                      List connected adapters
 mrswitcher-cli switch FILE.hex [-d N]    Flash FILE.hex to adapter N (from 'list')
-mrswitcher-cli version                   Show version and license
+mrswitcher-cli version                   Show version and licence
 ```
 
 `-d` can be omitted when exactly one adapter is connected. Exit codes: `0` on success, `1` on error, `2` on invalid usage.
@@ -71,7 +71,7 @@ mrswitcher-cli version                   Show version and license
   ```
   usbipd attach --wsl --busid <BUSID> --auto-attach
   ```
-  Re-attaching takes several seconds, so switching an adapter from its normal mode may time out under WSL; flashing an adapter that is already in HIDBoot (button 1) works. A Windows or native Linux tool is more reliable.
+  Re-attaching takes up to about 12 seconds each time the adapter restarts: Mr.Switcher waits up to 20 seconds for HIDBoot ("Requesting HIDboot... N s") and for the adapter to come back ("Done! Waiting for the adapter...").
 
 ## Building from source
 
@@ -180,7 +180,7 @@ The version, release date and copyright are in `src/version.h`; every program an
 - [WSL](https://learn.microsoft.com/windows/wsl/) (Windows Subsystem for Linux): Linux builds and tests on Windows
 - [ResEdit](http://www.resedit.net/): editor used for the Windows dialog (`res/MrSwitcher.rc`)
 
-## License
+## Licence
 
 Copyright (C) 2021-2026 Retronic Design.
 
@@ -190,7 +190,7 @@ SPDX-License-Identifier: `GPL-3.0-only`
 
 ### Third-party code
 
-- **hidapi** 0.16.0 (`third_party/hidapi/`), the cross-platform USB HID library, Copyright (C) Alan Ott, Signal 11 Software and the hidapi contributors (see `third_party/hidapi/AUTHORS.txt`). hidapi may be used under the GNU GPL version 3, a BSD-style license or the original HIDAPI license; it is used here under the GNU GPL version 3. See `third_party/hidapi/LICENSE*.txt`.
+- **hidapi** 0.16.0 (`third_party/hidapi/`), the cross-platform USB HID library, Copyright (C) Alan Ott, Signal 11 Software and the hidapi contributors (see `third_party/hidapi/AUTHORS.txt`). hidapi may be used under the GNU GPL version 3, a BSD-style licence or the original HIDAPI licence; it is used here under the GNU GPL version 3. See `third_party/hidapi/LICENSE*.txt`.
 - The Intel HEX parser and the HIDBoot upload protocol in `src/mrswitcher.c` are derived from the **bootloadHID** command line tool by Christian Starkjohann, Copyright (C) OBJECTIVE DEVELOPMENT Software GmbH. Objective Development distributes bootloadHID under the GNU GPL version 2 or version 3, at the user's choice; it is used here under version 3. Versions up to 1.0 also included Objective Development's *usbcalls* library (Copyright (C) 2006), which has been replaced by hidapi.
 - `res/MrSwitcher.rc` was generated with ResEdit (Copyright (C) 2006-2015, http://www.resedit.net).
 

@@ -22,8 +22,9 @@
 /* Use the simulated hidapi below on every platform, including Windows. */
 #define MSW_FAKE_HID
 
-/* Wait at most 3 x 100 ms for HIDBoot instead of 5 s. */
-#define BOOT_WAIT_TRIES 3
+/* Wait at most 12 x 100 ms for HIDBoot instead of 20 s (long enough for one
+ * "Requesting HIDboot... 1 s" status). */
+#define BOOT_WAIT_TRIES 12
 
 /* Include the core itself, so its internal (static) functions can be tested. */
 #include "mrswitcher.c"
@@ -68,7 +69,7 @@ struct hid_device_ { int idx; };
 static struct {
     fake_dev        dev[MAX_FAKE];
     int             ndev;
-    /* behavior */
+    /* behaviour */
     int             enter_boot;     /* adapter restarts as HIDBoot on 0x5A */
     int             fail_open;      /* hid_open_path always fails */
     int             page_size, flash_size, info_len;
@@ -629,6 +630,7 @@ static void test_switch_timeout(void)
 
     CHECK(msw_switch(&dev, TEST_HEX, &cb, err, sizeof(err)) == MSW_ERR_TIMEOUT);
     CHECK(strstr(err, "did not respond") != NULL);
+    CHECK(r.nstatus == 2 && strcmp(r.status[1], "Requesting HIDboot... 1 s") == 0);
     CHECK(F.switch_cmds == 1 && F.blocks == 0);
     CHECK(F.open_handles == 0);
     remove(TEST_HEX);

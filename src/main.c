@@ -76,6 +76,16 @@ static void OnWarning(void *ctx, const char *message)
 
 /* ------------------------------------------------------------------------- */
 
+/* After a switch, the list is scanned again every RESCAN_INTERVAL ms, at most
+ * RESCAN_TRIES times, until the adapter is back. */
+#define RESCAN_TIMER    1
+#define RESCAN_INTERVAL 500
+#define RESCAN_TRIES    30
+
+static int rescanExpected = 0;      /* devices expected after a switch */
+static int rescanBootMax = 0;       /* HIDBoot devices allowed after it */
+static int rescanTriesLeft = 0;
+
 static void ScanUSB(HWND hwndDlg)
 {
     HWND hList = GetDlgItem(hwndDlg, USBDEVICE);
@@ -93,6 +103,30 @@ static void ScanUSB(HWND hwndDlg)
     //Sélectionner le premier device détecté
     if(nbDevices != 0)
         SendMessage(hList, LB_SETCURSEL, 0, 0);
+}
+
+static int CountBootloaders(void)
+{
+    int i, n = 0;
+
+    for(i = 0; i < nbDevices; i++)
+        if(devices[i].kind == MSW_KIND_BOOTLOADER)
+            n++;
+    return n;
+}
+
+/* L'adaptateur reprogrammé est revenu quand son périphérique HIDBoot a disparu
+ * et que la liste est de nouveau complète. */
+static BOOL AdapterIsBack(void)
+{
+    return CountBootloaders() <= rescanBootMax && nbDevices >= rescanExpected;
+}
+
+static void StopWaiting(HWND hwndDlg)
+{
+    KillTimer(hwndDlg, RESCAN_TIMER);
+    EnableWindow(GetDlgItem(hwndDlg, IDSWITCH), TRUE);
+    SetDlgItemText(hwndDlg, TXTPROGRESSION, "Done!");
 }
 
 static void EnableControls(HWND hwndDlg, BOOL enable)
@@ -127,6 +161,11 @@ static void DoSwitch(HWND hwndDlg)
     }
 
     //Si device et fichier ok, on procède...
+    KillTimer(hwndDlg, RESCAN_TIMER);
+    //Après: autant de périphériques, avec un HIDBoot de moins si le périphérique
+    //reprogrammé était en HIDBoot (il quitte HIDBoot une fois programmé)
+    rescanExpected = nbDevices;
+    rescanBootMax = CountBootloaders() - (devices[itemIndex].kind == MSW_KIND_BOOTLOADER ? 1 : 0);
     SendMessage(GetDlgItem(hwndDlg, PROGRESSION), PBM_SETPOS, 0, 0);
     EnableControls(hwndDlg, FALSE);
     ShowWindow(GetDlgItem(hwndDlg, TXTPROGRESSION), SW_SHOW);
@@ -134,13 +173,22 @@ static void DoSwitch(HWND hwndDlg)
     rc = msw_switch(&devices[itemIndex], filename, &cb, err, sizeof(err));
     if(rc != MSW_OK)
         MessageBox(hwndDlg, err, "Error", MB_ICONEXCLAMATION);
-    else
-        msw_sleep_ms(1000);     // laisser le temps à l'adaptateur de redémarrer
 
     //Scan USB devices and populate list object
     ScanUSB(hwndDlg);
     EnableControls(hwndDlg, TRUE);
-    SetDlgItemText(hwndDlg, TXTPROGRESSION, rc == MSW_OK ? "Done!" : "Failed!");
+    if(rc != MSW_OK){
+        SetDlgItemText(hwndDlg, TXTPROGRESSION, "Failed!");
+    }else if(AdapterIsBack()){
+        SetDlgItemText(hwndDlg, TXTPROGRESSION, "Done!");
+    }else{
+        //L'adaptateur redémarre avec sa nouvelle fonction: re-scanner jusqu'à son retour.
+        //SWITCH! reste désactivé: il pourrait viser un périphérique sur le point de disparaître.
+        EnableWindow(GetDlgItem(hwndDlg, IDSWITCH), FALSE);
+        SetDlgItemText(hwndDlg, TXTPROGRESSION, "Done! Waiting for the adapter...");
+        rescanTriesLeft = RESCAN_TRIES;
+        SetTimer(hwndDlg, RESCAN_TIMER, RESCAN_INTERVAL, NULL);
+    }
 }
 
 static INT_PTR CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -148,6 +196,15 @@ static INT_PTR CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARA
     (void)lParam;
     switch(uMsg)
     {
+        // Re-scan après un switch, jusqu'au retour de l'adaptateur
+        case WM_TIMER:
+            if(wParam == RESCAN_TIMER){
+                ScanUSB(hwndDlg);
+                if(AdapterIsBack() || --rescanTriesLeft <= 0)
+                    StopWaiting(hwndDlg);
+                return TRUE;
+            }
+            break;
         // S'exécute à l'initiation du dialogue
         case WM_INITDIALOG:
             //Change l'icône de la barre de titre
@@ -186,6 +243,8 @@ static INT_PTR CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARA
                     return TRUE;
                 // Bouton ReScan
                 case IDRESCAN:
+                    if(KillTimer(hwndDlg, RESCAN_TIMER))    // arrêter d'attendre l'adaptateur
+                        StopWaiting(hwndDlg);
                     ScanUSB(hwndDlg);
                     return TRUE;
                 // Bouton SWITCH

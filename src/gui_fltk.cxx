@@ -2,7 +2,7 @@
  * Project: MrSwitcher
  * Description: Cross-platform user interface (FLTK 1.4) for Linux and macOS,
  *              built on the portable core in mrswitcher.c. Same layout and
- *              behavior as the Windows dialog in main.c.
+ *              behaviour as the Windows dialog in main.c.
  * Copyright (C) 2021-2026 Retronic Design
  * SPDX-License-Identifier: GPL-3.0-only
  *
@@ -47,9 +47,17 @@ static Fl_Button        *btnRescan, *btnSelect, *btnHelp, *btnCancel;
 static Fl_Return_Button *btnSwitch;
 static Fl_ICO_Image     *iconMain;
 
+// After a switch, the list is scanned again every RESCAN_INTERVAL seconds,
+// at most RESCAN_TRIES times, until the adapter is back.
+#define RESCAN_INTERVAL 0.5
+#define RESCAN_TRIES    30
+
 static msw_device   devices[MAX_DEVICES];
 static int          nbDevices = 0;
 static bool         busy = false;
+static int          rescanExpected = 0;     // devices expected after a switch
+static int          rescanBootMax = 0;      // HIDBoot devices allowed after it
+static int          rescanTriesLeft = 0;
 
 /* ------------------------------------------------------------------------- */
 /* Callbacks from the core                                                   */
@@ -108,6 +116,44 @@ static void EnableControls(bool enable)
     }
 }
 
+static void RescanUntilBack(void *);
+
+static int CountBootloaders()
+{
+    int n = 0;
+
+    for(int i = 0; i < nbDevices; i++)
+        if(devices[i].kind == MSW_KIND_BOOTLOADER)
+            n++;
+    return n;
+}
+
+// The switched adapter is back when its HIDBoot device is gone (it can stay
+// listed for a few seconds, e.g. under WSL) and the list is complete again.
+static bool AdapterIsBack()
+{
+    return CountBootloaders() <= rescanBootMax && nbDevices >= rescanExpected;
+}
+
+static void StopWaiting()
+{
+    Fl::remove_timeout(RescanUntilBack);
+    btnSwitch->activate();
+    progress->copy_label("Done!");
+}
+
+// Scans again until the switched adapter is back with its new function
+// (this can take several seconds), then shows "Done!".
+static void RescanUntilBack(void *)
+{
+    ScanUSB();
+    if(AdapterIsBack() || --rescanTriesLeft <= 0){
+        StopWaiting();
+        return;
+    }
+    Fl::repeat_timeout(RESCAN_INTERVAL, RescanUntilBack);
+}
+
 static void DoSwitch(Fl_Widget *, void *)
 {
     msw_callbacks   cb = { NULL, OnStatus, OnProgress, OnWarning };
@@ -126,6 +172,12 @@ static void DoSwitch(Fl_Widget *, void *)
         return;
     }
 
+    Fl::remove_timeout(RescanUntilBack);
+    // Afterwards: the same number of devices, with one HIDBoot device less if
+    // the switched device was in HIDBoot (it leaves HIDBoot when flashed).
+    rescanExpected = nbDevices;
+    rescanBootMax = CountBootloaders() -
+                    (devices[itemIndex].kind == MSW_KIND_BOOTLOADER ? 1 : 0);
     busy = true;
     EnableControls(false);
     progress->value(0);
@@ -135,14 +187,23 @@ static void DoSwitch(Fl_Widget *, void *)
     if(rc != MSW_OK){
         fl_message_title("Error");
         fl_alert("%s", err);
-    }else{
-        msw_sleep_ms(1000);     // let the adapter restart
     }
 
     ScanUSB();
     EnableControls(true);
-    progress->copy_label(rc == MSW_OK ? "Done!" : "Failed!");
     busy = false;
+    if(rc != MSW_OK){
+        progress->copy_label("Failed!");
+    }else if(AdapterIsBack()){
+        progress->copy_label("Done!");
+    }else{
+        // Not before the adapter is back: SWITCH! could target a device
+        // that is about to disappear.
+        btnSwitch->deactivate();
+        progress->copy_label("Done! Waiting for the adapter...");
+        rescanTriesLeft = RESCAN_TRIES;
+        Fl::add_timeout(RESCAN_INTERVAL, RescanUntilBack);
+    }
 }
 
 static void DoSelect(Fl_Widget *, void *)
@@ -167,6 +228,8 @@ static void DoSelect(Fl_Widget *, void *)
 
 static void DoRescan(Fl_Widget *, void *)
 {
+    if(Fl::has_timeout(RescanUntilBack))        // stop waiting for the adapter
+        StopWaiting();
     ScanUSB();
 }
 

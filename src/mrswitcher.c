@@ -59,8 +59,10 @@ static const struct { unsigned short vid, pid; } known_ids[] = {
 };
 
 #define SWITCH_COMMAND      0x5A    /* feature report that requests HIDBoot */
+/* Wait for HIDBoot after the switch request: 20 s. It usually appears within
+ * a second, but passing USB devices to WSL (usbipd-win) takes up to ~12 s. */
 #ifndef BOOT_WAIT_TRIES                 /* overridable for the unit tests */
-#define BOOT_WAIT_TRIES     50      /* x 100 ms */
+#define BOOT_WAIT_TRIES     200     /* x 100 ms */
 #endif
 #define BOOTLOADER_SIZE     2048    /* flash reserved for HIDBoot itself */
 
@@ -372,6 +374,11 @@ static int request_bootloader(const msw_device *dev, const msw_callbacks *cb,
     hid_close(h);
 
     for(i = 0; i < BOOT_WAIT_TRIES; i++){
+        if(i > 0 && i % 10 == 0){           /* every second: show the wait */
+            char msg[64];
+            snprintf(msg, sizeof(msg), "Requesting HIDboot... %d s", i / 10);
+            report_status(cb, msg);
+        }
         msw_sleep_ms(100);
         h = open_bootloader(NULL, 0);
         if(h != NULL){

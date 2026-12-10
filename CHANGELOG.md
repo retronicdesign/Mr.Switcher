@@ -18,9 +18,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - **Project layout**, following common conventions:
   - the build scripts moved from `bin/` to `scripts/` (`scripts/make.ps1`, `make.sh`, `test.ps1`, `version.ps1`, `deploy.ps1`);
   - everything generated goes to `build/`: programs, object files, generated header and test program in `build/windows/`, `build/linux/` or `build/macos/` (so Windows and WSL builds of the same folder do not mix), and release packages in `build/release/`. The source folders only hold sources.
-- **Makefile**: honors the usual `CFLAGS`, `CXXFLAGS`, `CPPFLAGS` and `LDFLAGS` from the command line or the environment (defaults: `-O2`).
+- **Makefile**: honours the usual `CFLAGS`, `CXXFLAGS`, `CPPFLAGS` and `LDFLAGS` from the command line or the environment (defaults: `-O2`).
 - **udev rule**: also gives access to members of the `plugdev` group (`MODE="0660", GROUP="plugdev"`), which works where `uaccess` does not, such as WSL with usbipd-win or SSH sessions.
 - **Line endings**: `.gitattributes` normalizes every text file (`* text=auto`), keeps LF for shell scripts and CRLF for PowerShell scripts, and marks images and archives as binary.
+
+### Fixed
+
+- **Switching an adapter from its normal mode failed under WSL** with "Adapter did not respond to HIDboot request": with usbipd-win, the HIDBoot device reaches WSL up to ~12 seconds after the switch request, and Mr.Switcher waited 5 seconds. It now waits up to 20 seconds and shows the elapsed time ("Requesting HIDboot... 3 s"). HIDBoot still appears within a second on Windows and native Linux; only a real failure takes longer to report.
+- **The device list was not up to date after a switch** when the adapter took more than a second to restart with its new function, as under WSL with usbipd-win, where it takes 7 to 8 seconds: the list could stay empty, or still show the HIDBoot device that had just been flashed, and a second **SWITCH!** on it failed. Both graphical tools now scan again every half-second, for up to 15 seconds, until the HIDBoot device is gone and the adapter is back ("Done! Waiting for the adapter..."). **SWITCH!** is disabled meanwhile, the rest of the window stays usable, and **ReScan...** stops the waiting.
 
 ## [1.1.1] - 2026-12-09
 
@@ -57,7 +62,7 @@ On Windows, the graphical tool looks and works as before.
 
 ### Added
 
-- **Graphical tool for Linux and macOS, `mrswitcher`** (`src/gui_fltk.cxx`, FLTK 1.4). It has the same window, texts, icons and behavior as the Windows tool:
+- **Graphical tool for Linux and macOS, `mrswitcher`** (`src/gui_fltk.cxx`, FLTK 1.4). It has the same window, texts, icons and behaviour as the Windows tool:
   - device list (with VID:PID), **ReScan...**, **Select...** (the system's file dialog, filtered on `.hex`), **SWITCH!**, **Cancel**, **Help/About**;
   - a progress bar that shows the status ("Requesting HIDboot...", "Switching...", "Done!" or "Failed!");
   - the window cannot be closed while an adapter is being flashed.
@@ -67,11 +72,11 @@ On Windows, the graphical tool looks and works as before.
 - **Command line tool `mrswitcher-cli`** for Windows, Linux and macOS (`src/cli.c`):
   - `mrswitcher-cli list` lists connected adapters with their number, VID:PID, mode (`adapter`, `HIDboot` or `unknown`), product and manufacturer.
   - `mrswitcher-cli switch FILE.hex [-d N]` flashes `FILE.hex` to adapter `N`. `-d` can be omitted when exactly one adapter is connected.
-  - `mrswitcher-cli version` shows the version, copyright and license.
+  - `mrswitcher-cli version` shows the version, copyright and licence.
   - Exit codes: `0` on success, `1` on error, `2` on invalid usage.
 - **Unit tests** (`tests/test_mrswitcher.c`, `make test`): 21 tests of the core, run with a simulated adapter and HIDBoot bootloader in place of hidapi, so no hardware is needed. They cover the Intel HEX parser (valid files, checksum warnings, ignored records, truncated, empty and missing files), device detection, and switching and flashing: the switch command, flashed content and addresses, page rounding, progress and status messages, and every error case (unsupported device, bad file, timeout, open failure, firmware too big, upload error, short info report).
 - **Portable core** (`src/mrswitcher.c`, `src/mrswitcher.h`) with no user interface code. It lists adapters, loads Intel HEX files, puts adapters in HIDBoot mode and flashes them. It reports status, progress and warnings through callbacks, so the Windows GUI and the command line tool share the same logic.
-- **hidapi 0.16.0** in `third_party/hidapi/`: the cross-platform USB HID library (Windows, Linux through hidraw, macOS through IOKit), used under the GNU GPL v3. Only the source files needed for the three platforms are included, with hidapi's license and authors files.
+- **hidapi 0.16.0** in `third_party/hidapi/`: the cross-platform USB HID library (Windows, Linux through hidraw, macOS through IOKit), used under the GNU GPL v3. Only the source files needed for the three platforms are included, with hidapi's licence and authors files.
 - **Linux udev rule** (`dist/linux/60-mrswitcher.rules`), so logged-in users can access the adapters and HIDBoot without root.
 - **Cross-platform Makefile**: it detects Windows, Linux or macOS.
   - Windows (MinGW-w64, `mingw32-make`) builds `bin/MrSwitcher.exe` and `bin/mrswitcher-cli.exe`.
@@ -82,14 +87,14 @@ On Windows, the graphical tool looks and works as before.
 - **Release packages** in `bin/release/` (not in git): `mrswitcher-1.1.0-windows-x64.zip` (`MrSwitcher.exe`, `mrswitcher-cli.exe`) and `mrswitcher-1.1.0-linux-x86_64.tar.gz` (`mrswitcher`, `mrswitcher-cli`, udev rule), each with `LICENSE.txt` and `README.md`.
 - **`.gitattributes`**, so shell scripts keep LF line endings even when checked out on Windows.
 - **Version information in `MrSwitcher.exe`** (`VERSIONINFO`): company, product, description, version and copyright, visible in the file's Properties → Details in Windows.
-- **License notices**: a GPL v3 header and `SPDX-License-Identifier: GPL-3.0-only` in every Retronic Design file (sources, resources, Makefile), and a "no warranty / GNU GPL v3" notice in the About box.
-- **README sections**: programs, usage, how to build on each platform, license, and third-party code.
+- **Licence notices**: a GPL v3 header and `SPDX-License-Identifier: GPL-3.0-only` in every Retronic Design file (sources, resources, Makefile), and a "no warranty / GNU GPL v3" notice in the About box.
+- **README sections**: programs, usage, how to build on each platform, licence, and third-party code.
 - **`.gitignore`** for build outputs (`*.exe`, `*.o`), Windows files (`Thumbs.db`, `desktop.ini`) and editor files (`.vscode/`, `*.swp`).
 - **This changelog.**
 
 ### Changed
 
-- **License: GNU GPL v3** (`GPL-3.0-only`). `LICENSE.txt` contains the unmodified text from gnu.org. Before this, the source headers said "Proprietary, free under certain conditions" and the README said "GPLv3" without a license file.
+- **Licence: GNU GPL v3** (`GPL-3.0-only`). `LICENSE.txt` contains the unmodified text from gnu.org. Before this, the source headers said "Proprietary, free under certain conditions" and the README said "GPLv3" without a licence file.
 - **Copyright notices: "Copyright (C) 2021-2026 Retronic Design"** in the README, the source headers, the About boxes, `mrswitcher-cli version` and the `.exe` properties (1.0 showed "(C) 2022").
 - **Version 1.1.0**, shown in the About box (it now uses `MSW_VERSION`) and in the `.exe` properties.
 - **Project layout**:

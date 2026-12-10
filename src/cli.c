@@ -33,7 +33,7 @@ static void usage(FILE *out)
         "  mrswitcher-cli switch FILE.hex [-d N]     Flash FILE.hex to adapter N\n"
         "                                            (N from 'list'; optional if only\n"
         "                                            one adapter is connected)\n"
-        "  mrswitcher-cli version                    Show version and license\n"
+        "  mrswitcher-cli version                    Show version and licence\n"
         "\n"
         "If an adapter is not listed or not responding, disconnect it and reconnect\n"
         "it while holding button 1: it will then be shown as \"HIDboot\".\n");
