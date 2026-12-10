@@ -4,7 +4,7 @@ All notable changes to Mr.Switcher are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [1.1.1] - Unreleased
+## [1.1.1] - 2026-12-09
 
 ### Added
 
@@ -147,6 +147,6 @@ First release by Retronic Design. The sources were published on GitHub on 2022-1
 - 2022-12-21: sources uploaded to GitHub ("Add files via upload") and README created.
 - 2022-12-22: README updated with the download link for `MrSwitcher.exe`.
 
-[1.1.1]: https://github.com/retronicdesign/Mr.Switcher/compare/v1.1.0...HEAD
+[1.1.1]: https://github.com/retronicdesign/Mr.Switcher/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/retronicdesign/Mr.Switcher/compare/ebb3c53...v1.1.0
 [1.0]: https://github.com/retronicdesign/Mr.Switcher/releases/tag/v1.0

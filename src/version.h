@@ -16,7 +16,7 @@
 #define MSW_VERSION_MINOR   1
 #define MSW_VERSION_PATCH   1
 #define MSW_VERSION         "1.1.1"
-#define MSW_RELEASE_DATE    "unreleased"
+#define MSW_RELEASE_DATE    "2026-12-09"
 #define MSW_COPYRIGHT       "Copyright (C) 2021-2026 Retronic Design"
 
 #endif
